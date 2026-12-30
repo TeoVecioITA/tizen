@@ -24,9 +24,9 @@ async function get(u) { // a file that will not come after five tries ends it al
 const T = new Map(); // id -> { k, in: countries, names: keys }
 const own = s => Buffer.from(s, 'latin1').toString('latin1'); // a copy: a piece cut out of a file keeps all 40 MB of it in memory
 const named = slug => { try { slug = decodeURIComponent(slug); } catch {} return own(key(slug)); };
-for (const [kind, k] of [['show', 's'], ['movie', 'm']]) {
-  const list = [...(await get(`https://tv.apple.com/sitemaps_tv_index_${kind}_1.xml`)).matchAll(/<loc>(https:\/\/tv\.apple\.com\/[^<]+)<\/loc>/g)].map(m => m[1]); if (list.length < 20) throw Error(`${kind}: only ${list.length} files`);
-  const todo = list.slice(0, +process.env.ONLY || list.length), re = new RegExp(`tv\\.apple\\.com/([a-z]{2})/${kind}/([^"/<?]+)/umc\\.cmc\\.([a-z0-9]{1,40})(?=["<?])`, 'g');
+for (const [kind, k] of [['original-show', 's'], ['original-movie', 'm'], ['show', 's'], ['movie', 'm']]) { // (Apple's own are in lists of their own)
+  const list = [...(await get(`https://tv.apple.com/sitemaps_tv_index_${kind}_1.xml`)).matchAll(/<loc>(https:\/\/tv\.apple\.com\/[^<]+)<\/loc>/g)].map(m => m[1]); if (list.length < 5) throw Error(`${kind}: only ${list.length} files`);
+  const todo = list.slice(0, +process.env.ONLY || list.length), re = new RegExp(`tv\\.apple\\.com/([a-z]{2})/${kind.replace('original-', '')}/([^"/<?]+)/umc\\.cmc\\.([a-z0-9]{1,40})(?=["<?])`, 'g');
   await Promise.all(Array.from({ length: 4 }, async () => { for (let u; (u = todo.shift());) for (const [, c, slug, id] of (await get(u)).matchAll(re)) {
     const st = STORES.has(c), nm = NAMES.has(c); if (!st && !nm) continue; let t = T.get(id); if (!t) T.set(own(id), t = { k, in: new Set(), names: new Set(), last: '' });
     if (st) t.in.add(own(c)); if (nm && slug !== t.last) { t.last = own(slug); const x = named(slug); if (x) t.names.add(x); } } }));
