@@ -1,9 +1,10 @@
 // The list behind the trailers in the viewer's language: which public Apple TV page is a title's, by its name.
 // Made from the sitemaps Apple publishes for programs to read (its search is off limits to them: robots.txt), by
-// .github/workflows/trailer-pages.yml, every week, into the branch trailer-pages. Usage: node build.mjs <out folder>
+// .github/workflows/trailer-pages.yml, every week, into the branch trailer-pages. Usage: node build.mjs <out folder> [last week's folder]
 //
 // <out>/xxx.txt, xxx = the name's key hashed (FNV-1a, 10 bits): "key m|s id countries" a line, e.g.
 //   theodyssey m 6eajl34lcx7px4ru72dciw40r defrit
+// and the same under its IMDb id where Wikidata knows both ("tt1375666 m 6loas... defrit"), so that the TV asks nobody else.
 // The app (src/core/trlang.c: trl_key, trl_list_file) makes the same keys. Same names are many: it checks the page's year and director.
 import zlib from 'node:zlib'; import fs from 'node:fs'; import path from 'node:path'; import { promisify } from 'node:util';
 const gunzip = promisify(zlib.gunzip), out = process.argv[2]; if (!out) { console.error('usage: node build.mjs <out folder>'); process.exit(2); }
@@ -31,6 +32,16 @@ for (const [kind, k] of [['show', 's'], ['movie', 'm']]) {
     if (st) t.in.add(own(c)); if (nm && slug !== t.last) { t.last = own(slug); const x = named(slug); if (x) t.names.add(x); } } }));
   console.log(kind, list.length, 'files,', T.size, 'titles so far,', (process.memoryUsage().rss / 1e6).toFixed(0), 'MB of memory'); }
 if (!process.env.ONLY && T.size < 100000) throw Error(`only ${T.size} titles: not published`);
+
+// Wikidata's IMDb id -> page. When it does not answer, last week's are kept
+const sparql = async p => { const u = 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(`SELECT ?i ?a WHERE { ?x wdt:${p} ?a; wdt:P345 ?i }`);
+  return JSON.parse(Buffer.from(await get(u), 'latin1').toString('utf8')).results.bindings.map(b => [b.i.value, b.a.value]); };
+let known = []; const last = process.argv[3];
+try { for (const p of ['P9586', 'P9751']) known.push(...await sparql(p)); if (known.length < 5000 && !process.env.ONLY) throw Error(`only ${known.length}`); }
+catch (e) { console.log('::warning::Wikidata:', e.message); known = [];
+  if (last && fs.existsSync(last)) for (const f of fs.readdirSync(last)) for (const m of fs.readFileSync(path.join(last, f), 'utf8').matchAll(/^(tt\d+) [ms] ([a-z0-9]+) /gm)) known.push([m[1], 'umc.cmc.' + m[2]]); }
+let byId = 0; for (const [i, a] of known) { const t = /^tt\d{5,10}$/.test(i) && T.get(a.replace('umc.cmc.', '')); if (t) { t.names.add(i); byId++; } }
+console.log(known.length, 'known to Wikidata,', byId, 'of them in the list');
 
 const files = Array.from({ length: 1024 }, () => []); let lines = 0;
 for (const [id, t] of T) { if (!t.in.size || (t.in.size === 1 && t.in.has('us'))) continue; /* (sold in the US alone: in English, which IMDb has) */ 
