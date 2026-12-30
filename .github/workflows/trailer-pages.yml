@@ -1,0 +1,42 @@
+# The list of public Apple TV pages the app finds trailers in the viewer's language with, made again every week with nobody's help
+# (tools/trailer-pages/build.mjs) and kept in the branch trailer-pages, where the app reads it. One that fails changes nothing: the last
+# list stays, and Tuesday tries again when Monday's did not come.
+name: Trailer pages
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+    - cron: "23 4 * * 2"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/trailer-pages.yml", "tools/trailer-pages/**"]
+permissions:
+  contents: write
+  actions: write
+concurrency: trailer-pages
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Kept on (GitHub turns off the schedule of a fork, and of a repository nothing happens in)
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/trailer-pages.yml/enable"
+      - uses: actions/checkout@v4
+      - name: The last list
+        run: |
+          git config --global user.name "github-actions[bot]"; git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin trailer-pages; then git fetch -q --depth 1 origin trailer-pages && git worktree add -q list FETCH_HEAD
+          else git worktree add -q --detach list && git -C list checkout -q --orphan first && git -C list rm -rfq .; fi
+          age=$(( ( $(date +%s) - $(cat list/updated 2>/dev/null || echo 0) ) / 86400 )); echo "$age days old"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$age" -lt 3 ]; then echo "FRESH=1" >> "$GITHUB_ENV"; fi
+      - name: This week's
+        if: ${{ !env.FRESH }}
+        run: |
+          node --max-old-space-size=6000 tools/trailer-pages/build.mjs new
+          mkdir -p list/v1; was=$(cat list/v1/*.txt 2>/dev/null | wc -l); now=$(cat new/*.txt | wc -l); echo "$was names -> $now"
+          if [ "$now" -lt $(( was * 8 / 10 )) ]; then echo "::error::a fifth of the names gone: the last list stays"; exit 1; fi
+          grep -q "^inception m " new/*.txt
+          cp new/*.txt list/v1/; date +%s > list/updated
+          cd list; git add -A; git commit -qm "Trailer pages, $(date -u +%F): $now names"; git push -q origin HEAD:refs/heads/trailer-pages; du -sh v1
