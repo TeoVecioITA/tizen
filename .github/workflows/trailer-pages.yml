@@ -34,7 +34,7 @@ jobs:
       - name: This week's
         if: ${{ !env.FRESH }}
         run: |
-          node --max-old-space-size=6000 tools/trailer-pages/build.mjs new
+          node --max-old-space-size=4000 tools/trailer-pages/build.mjs new
           mkdir -p list/v1; was=$(cat list/v1/*.txt 2>/dev/null | wc -l); now=$(cat new/*.txt | wc -l); echo "$was names -> $now"
           if [ "$now" -lt $(( was * 8 / 10 )) ]; then echo "::error::a fifth of the names gone: the last list stays"; exit 1; fi
           grep -q "^inception m " new/*.txt

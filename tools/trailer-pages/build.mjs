@@ -21,18 +21,20 @@ async function get(u) { // a file that will not come after five tries ends it al
   catch (e) { if (i === 5) throw Error(`${u}: ${e.message}`); await wait(2000 * i * i); } }
 
 const T = new Map(); // id -> { k, in: countries, names: keys }
+const own = s => Buffer.from(s, 'latin1').toString('latin1'); // a copy: a piece cut out of a file keeps all 40 MB of it in memory
+const named = slug => { try { slug = decodeURIComponent(slug); } catch {} return own(key(slug)); };
 for (const [kind, k] of [['show', 's'], ['movie', 'm']]) {
   const list = [...(await get(`https://tv.apple.com/sitemaps_tv_index_${kind}_1.xml`)).matchAll(/<loc>(https:\/\/tv\.apple\.com\/[^<]+)<\/loc>/g)].map(m => m[1]); if (list.length < 20) throw Error(`${kind}: only ${list.length} files`);
-  const todo = [...list], re = new RegExp(`tv\\.apple\\.com/([a-z]{2})/${kind}/([^"/<?]+)/umc\\.cmc\\.([a-z0-9]{1,40})(?=["<?])`, 'g');
+  const todo = list.slice(0, +process.env.ONLY || list.length), re = new RegExp(`tv\\.apple\\.com/([a-z]{2})/${kind}/([^"/<?]+)/umc\\.cmc\\.([a-z0-9]{1,40})(?=["<?])`, 'g');
   await Promise.all(Array.from({ length: 4 }, async () => { for (let u; (u = todo.shift());) for (const [, c, slug, id] of (await get(u)).matchAll(re)) {
-    const st = STORES.has(c), nm = NAMES.has(c); if (!st && !nm) continue; let t = T.get(id); if (!t) T.set(id, t = { k, in: new Set(), slugs: new Set() });
-    if (st) t.in.add(c); if (nm) t.slugs.add(slug); } }));
-  console.log(kind, list.length, 'files,', T.size, 'titles so far'); }
-if (T.size < 100000) throw Error(`only ${T.size} titles: not published`);
+    const st = STORES.has(c), nm = NAMES.has(c); if (!st && !nm) continue; let t = T.get(id); if (!t) T.set(own(id), t = { k, in: new Set(), names: new Set(), last: '' });
+    if (st) t.in.add(own(c)); if (nm && slug !== t.last) { t.last = own(slug); const x = named(slug); if (x) t.names.add(x); } } }));
+  console.log(kind, list.length, 'files,', T.size, 'titles so far,', (process.memoryUsage().rss / 1e6).toFixed(0), 'MB of memory'); }
+if (!process.env.ONLY && T.size < 100000) throw Error(`only ${T.size} titles: not published`);
 
 const files = Array.from({ length: 1024 }, () => []); let lines = 0;
-for (const [id, t] of T) { if (!t.in.size || (t.in.size === 1 && t.in.has('us'))) continue; /* (sold in the US alone: in English, which IMDb has) */ const ks = new Set(); for (const s of t.slugs) { let d = s; try { d = decodeURIComponent(s); } catch {} const x = key(d); if (x) ks.add(x); }
-  for (const x of ks) { files[parseInt(file(x), 16)].push(`${x} ${t.k} ${id} ${[...t.in].sort().join('')}\n`); lines++; } }
+for (const [id, t] of T) { if (!t.in.size || (t.in.size === 1 && t.in.has('us'))) continue; /* (sold in the US alone: in English, which IMDb has) */ 
+  for (const x of t.names) { files[parseInt(file(x), 16)].push(`${x} ${t.k} ${id} ${[...t.in].sort().join('')}\n`); lines++; } }
 fs.mkdirSync(out, { recursive: true }); let bytes = 0, max = 0;
 files.forEach((l, i) => { const s = l.sort().join(''); bytes += s.length; max = Math.max(max, s.length); fs.writeFileSync(path.join(out, i.toString(16).padStart(3, '0') + '.txt'), s); });
 console.log(`${T.size} titles, ${lines} names, ${(bytes / 1e6).toFixed(1)} MB, largest file ${(max / 1e3).toFixed(0)} kB`);
