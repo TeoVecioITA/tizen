@@ -8,7 +8,7 @@ import cv2, numpy as np
 
 path, last, yunet, drawn = sys.argv[1:5]
 UA = {'User-Agent': 'StremioOrigin-characters/1.0'}
-VERSION = 1  # another number: every frame found again
+VERSION = 2  # another number: every frame found again
 
 def fetch(url, tries=3):
     for i in range(tries):
@@ -43,22 +43,23 @@ def drawn_faces(im):
     return res
 
 # the one the picture is of: the surest, the larger, the nearer to the middle and to the top
-def best(faces, w, h):
+def best(faces, w, h, least):
     def score(f):
         x, y, fw, fh, p = f; cx = (x + fw / 2) / w; cy = (y + fh / 2) / h
         return p * (fw * fh / (w * h)) ** .35 * (1 - .5 * abs(cx - .5)) * (1.1 - .5 * cy)
-    ok = [f for f in faces if f[3] >= .06 * min(w, h)]
+    ok = [f for f in faces if f[3] >= least * min(w, h)]
     return max(ok, key=score) if ok else None
 
 def frame(im, kind):
     h, w = im.shape[:2]; m = min(w, h); f = None; how = ''
     order = (('drawn', drawn_faces), ('photo', photo_faces)) if kind == 'anime' else (('photo', photo_faces), ('drawn', drawn_faces))
     for name, fn in order:
-        f = best(fn(im), w, h)
+        f = best(fn(im), w, h, .3 if kind == 'anime' else .2 if name == 'drawn' else .06) # (an anime's are portraits: a small face in one is something else)
         if f: how = name; break
-    if not f: return None, 'none'
+    if not f: return ([.5, round(min(.5 * w + .14 * w, h - .5 * w) / h, 3), 1], 'a guess') if kind == 'anime' and h > w else (None, 'none') # (the chin in: the top of these is hair)
     x, y, fw, fh, _ = f; size = max(fw, fh)
     side = size * (2.0 if how == 'photo' else 1.75)             # the head whole, some of the shoulders
+    if kind == 'anime': side = max(side, m / 1.12)
     side = min(m, max(side, 150 if m >= 150 else m, m / 4))     # never so close that it blurs, never past the picture
     cx, cy = x + fw / 2, y + fh / 2 + size * (.04 if how == 'photo' else -.06)
     cx = min(max(cx, side / 2), w - side / 2); cy = min(max(cy, side / 2), h - side / 2)
