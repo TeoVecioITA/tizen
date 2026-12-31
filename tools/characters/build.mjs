@@ -42,11 +42,12 @@ async function films() {
   for (let i = list.length; i--;) if (list[i].w.size < LEAST) list.splice(i, 1);
   list.splice(30);
   for (const f of list) f.w = [...f.w].sort((a, b) => b[1] - a[1]).slice(0, 14).map(x => x[0]);
-  const names = [...new Set(list.flatMap(f => f.w))], pic = new Map();
-  for (let i = 0; i < names.length; i += 50) { const d = await get('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=any&titles=' + encodeURIComponent(names.slice(i, i + 50).join('|')), null, 4000);
-    for (const p of d?.query?.pages || []) if (p.thumbnail && p.thumbnail.width >= 120 && p.thumbnail.height >= 0.6 * p.thumbnail.width) pic.set(p.title, p.thumbnail.source.replace(/\?.*$/, '')); }
+  const names = [...new Set(list.flatMap(f => f.w))], pic = new Map(), small = new Map(); // (the originals are asked for one at a time only, the chosen one: Wikimedia turns away many at once; a grid of them takes the thumbnails)
+  for (const [px, into] of [[500, pic], [250, small]]) for (let i = 0; i < names.length; i += 50) {
+    const d = await get(`https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&prop=pageimages&piprop=thumbnail&pithumbsize=${px}&pilicense=any&titles=` + encodeURIComponent(names.slice(i, i + 50).join('|')), null, 2500);
+    for (const p of d?.query?.pages || []) if (p.thumbnail && p.thumbnail.width >= 120 && p.thumbnail.height >= 0.6 * p.thumbnail.width) into.set(p.title, p.thumbnail.source.replace(/\?.*$/, '')); }
   console.log('films:', F.size, 'titles,', names.length, 'characters asked,', pic.size, 'with a picture');
-  return pick(list.map(f => ({ q: f.q, n: f.n, c: uniq(f.w.map(t => ({ n: plain(t), p: pic.get(t), s: /\/thumb\/.*\/500px-/.test(pic.get(t)) ? pic.get(t).replace('/500px-', '/250px-') : undefined }))) }))); }
+  return pick(list.map(f => ({ q: f.q, n: f.n, c: uniq(f.w.map(t => ({ n: plain(t), p: pic.get(t), s: small.get(t) }))) }))); }
 
 async function series() {
   const top = (await get('https://v3-cinemeta.strem.io/catalog/series/top.json')).metas.slice(0, 45), res = [];
