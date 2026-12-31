@@ -17,7 +17,7 @@ concurrency: characters
 jobs:
   list:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -35,5 +35,18 @@ jobs:
         if: ${{ !env.FRESH }}
         run: |
           node tools/characters/build.mjs new.json
+      - name: Where the faces are (without it the list still goes out)
+        if: ${{ !env.FRESH }}
+        continue-on-error: true
+        timeout-minutes: 14
+        run: |
+          python3 -m venv v && v/bin/pip -q install --only-binary=:all: numpy==1.26.4 opencv-python-headless==4.10.0.84
+          curl -fsSL -m 60 -o yunet.onnx https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
+          curl -fsSL -m 60 -o drawn.xml https://raw.githubusercontent.com/nagadomi/lbpcascade_animeface/master/lbpcascade_animeface.xml
+          sha256sum yunet.onnx drawn.xml
+          cp new.json framed.json; v/bin/python tools/characters/frames.py framed.json list/v1.json yunet.onnx drawn.xml && mv framed.json new.json
+      - name: Sent out
+        if: ${{ !env.FRESH }}
+        run: |
           mkdir -p list; cp new.json list/v1.json; date +%s > list/updated
           cd list; git add -A; git commit -qm "Characters, $(date -u +%F)"; git push -q origin HEAD:refs/heads/characters
