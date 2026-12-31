@@ -1,0 +1,88 @@
+name: Test and build
+on:
+  push:
+    branches: ["build/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trailers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: SB_ASAN=1 bash tests/trailerlang/run.sh
+      - run: SB_ASAN=1 bash tests/trailerfind/run.sh
+      - run: SB_ASAN=1 bash tests/trailerzoom/run.sh
+      - name: Without the fix for Back (must fail, or the test proves nothing)
+        run: |
+          cp src/core/bgtrailer.c keep.c; sed -i 's/int idle = (kept || /int idle = (/' src/core/bgtrailer.c; ! cmp -s keep.c src/core/bgtrailer.c
+          if bash tests/trailerzoom/run.sh; then echo "::error::the test passes without the fix"; exit 1; fi; mv keep.c src/core/bgtrailer.c
+      - name: Tools for the rest
+        timeout-minutes: 4
+        run: for i in 1 2 3; do timeout 75 sudo apt-get update -q && timeout 75 sudo apt-get install -yq --no-install-recommends ffmpeg zlib1g-dev && exit 0; done; exit 1
+      - name: The app's own tests of its settings (written for clang)
+        run: |
+          mkdir -p cl && ln -sf "$(command -v clang)" cl/cc && export PATH="$PWD/cl:$PATH"
+          bash tests/homeslots/run.sh && bash tests/profiles/run.sh
+      - name: The real pages, today (their answers are not ours to fail on)
+        if: always()
+        continue-on-error: true
+        run: |
+          cc -O1 -g -fsanitize=address,undefined -Isrc tools/ci/live-trailer.c src/core/trlang.c -o live
+          for t in it/movie/umc.cmc.6loas01ow0w4lkatxxloz7a6e:it it/movie/umc.cmc.5k5xo2espahvd6kcswi2b5oe9:it it/show/umc.cmc.1srk2goyh2q2zdxcx605w8vtx:it fr/movie/umc.cmc.6loas01ow0w4lkatxxloz7a6e:fr; do
+            echo "=== $t"; curl -fsSL -m 15 -A "Mozilla/5.0 (Web0S; Linux) StremioOrigin" -o page.html "https://tv.apple.com/${t%:*}" && ./live page page.html > url.txt && cut -c1-140 url.txt \
+              && curl -fsSL -m 15 -A "Mozilla/5.0 (Web0S; Linux) StremioOrigin" -o master.m3u8 "$(cat url.txt)" && ./live playlist master.m3u8 "${t##*:}" | tee own.m3u8 | cut -c1-260 && ffprobe -v error -show_entries stream=codec_name,width,height,channels:stream_tags=language -of compact -protocol_whitelist file,http,https,tcp,tls,crypto own.m3u8 || echo "nothing"
+          done
+      - name: By name, from the weekly list
+        if: always()
+        run: |
+          cc -O1 -g -fsanitize=address,undefined -Isrc tools/ci/live-trailer.c src/core/trlang.c -o live; UA="StremioOrigin/1.2.0 (Tizen; native)"; n=0
+          for t in "The Odyssey|2026|Christopher Nolan" "Obsession|2026|" "Heart of the Beast|2026|"; do IFS='|' read -r name year dir <<< "$t"; echo "=== $name"
+            curl -fsSL -m 20 -o list.txt "https://raw.githubusercontent.com/TeoVecioITA/tizen/trailer-pages/v1/$(./live file "$name").txt" || { echo "no list"; continue; }
+            for id in $(./live find list.txt "$name" it); do curl -sSL -m 20 -A "$UA" -o page.html "https://tv.apple.com/it/movie/$id"; ./live is page.html "$year" "$dir" || { echo "$id: not it"; continue; }
+              ./live page page.html > url.txt && curl -fsSL -m 20 -A "$UA" -o master.m3u8 "$(cat url.txt)" && ./live playlist master.m3u8 it > own.m3u8 && echo "$id: IN ITALIAN" && n=$((n+1)); break; done; done
+          echo "=== by IMDb id"; k=0; for i in tt1375666 tt1160419 tt15398776 tt11280740; do curl -fsSL -m 20 "https://raw.githubusercontent.com/TeoVecioITA/tizen/trailer-pages/v1/$(./live file $i).txt" | grep "^$i " && k=$((k+1)); done
+          echo "$n of 3 by name, $k of 4 by id"; [ "$n" -ge 1 ] && [ "$k" -ge 1 ]
+  package:
+    runs-on: ubuntu-24.04
+    env:
+      ORIGIN_BUILD: /opt/origin-build
+      # an app of its own, beside the official one: another id, name and tile
+      PKG: OrigStrem1
+      NAME: Origin Stremio
+      APPID: OrigStrem1.OriginStremio
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq cmake ninja-build pkg-config imagemagick
+          sudo mkdir -p "$ORIGIN_BUILD" && sudo chown "$USER" "$ORIGIN_BUILD"
+          mkdir -p "$ORIGIN_BUILD"/{src,zig,sdk,tizen/tools}; cd "$ORIGIN_BUILD"
+          get() { curl -fsSL --retry 3 -o "$2" "$1"; if [ -n "${3:-}" ]; then echo "$3  $2" | sha256sum -c -; else sha256sum "$2"; fi; }
+          get https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz zig.tar.xz 1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026
+          tar -xJf zig.tar.xz -C zig --strip-components 1
+          get https://github.com/openlgtv/buildroot-nc4/releases/download/2026.11-webos/arm-webos-linux-gnueabi_sdk-buildroot-x86_64.tar.gz sdk.tar.gz 6037927d651a0ee7721337af5ee23f015cde5cfac298cd457db9d5f3df6c56f6
+          tar -xzf sdk.tar.gz -C sdk --strip-components 1; rm sdk.tar.gz
+          get https://github.com/libsdl-org/SDL/releases/download/release-2.30.12/SDL2-2.30.12.tar.gz src/SDL2-2.30.12.tar.gz
+          get https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz src/zlib-1.3.1.tar.gz 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
+          # elfcheck.py isn't in the repository: tools/tizen-libcheck.py, which is, checks the library below
+          echo 'import sys' > tizen/tools/elfcheck.py
+          S="$ORIGIN_BUILD/sdk/arm-webos-linux-gnueabi/sysroot"; ls "$S/usr/lib/libGLESv2.so" "$S/usr/lib/pkgconfig" | grep -iE "gles|pulse"
+          { echo "ZIG=$ORIGIN_BUILD/zig/zig"; echo "SDK=$S"; } >> "$GITHUB_ENV"
+      - name: Library
+        run: |
+          SB_RELEASE=1 tools/build-tizen-tpk.sh
+          python3 tools/elfstrip.py build/tizen/libstremioorigin.so build/tizen/libstremioorigin.so.stripped
+          python3 tools/tizen-libcheck.py build/tizen/libstremioorigin.so.stripped
+      - name: Package
+        run: |
+          mkdir -p dist; curl -fsSL --retry 3 -o official.tpk https://github.com/stremio-origin/tizen/releases/download/v1.2.0/stremio-origin-tizen-1.2.0.tpk
+          echo "af993bb8bc790a1d27096499c5a528816461bc5373ceef775a5aaf46967d0cd6  official.tpk" | sha256sum -c -
+          unzip -p official.tpk res/libstremioorigin.so > official.so; echo "the official library, by the same check:"; python3 tools/tizen-libcheck.py official.so || true
+          unzip -p official.tpk tizen-manifest.xml; echo; unzip -p official.tpk res/appinfo.json
+          convert tizentv/launcher-icon.png -color-matrix "0 0 1 0 1 0 1 0 0" tile.png # (red for violet)
+          python3 tools/ci/swap-library.py official.tpk build/tizen/libstremioorigin.so.stripped tile.png "$PKG" "$NAME" dist/origin-stremio-tizen-1.2.0.tpk assets/i18n
+          unzip -p dist/*.tpk tizen-manifest.xml; unzip -p dist/*.tpk res/appinfo.json
+          unzip -l dist/*.tpk | tail -1; (cd dist && sha256sum *.tpk | tee SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with: { name: origin-stremio-tizen-1.2.0, path: dist/ }
