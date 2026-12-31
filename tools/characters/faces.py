@@ -52,6 +52,8 @@ def drawings(a, least=.45):
         for i in np.array(cv2.dnn.NMSBoxes(b, [float(c) for c in y[4]], least, .4)).flatten(): res.append((*b[i], float(y[4][i]), 1, None))
     return res
 
+def again(c, how):  # looked at on its own, still a face, and in its middle (a hand on a wheel was one, small in a large picture)
+    n = c.shape[0]; return any(abs(f[0] + f[2] / 2 - n / 2) < .22 * n and abs(f[1] + f[3] / 2 - n / 2) < .22 * n and f[4] >= (.8 if how == 'photo' else .5) and f[2] > .2 * n for f in (photo(c) if how == 'photo' else drawings(c)))
 def cut(a, cx, cy, side, px):
     h, w = a.shape[:2]; x0, y0 = int(max(0, cx - side / 2)), int(max(0, cy - side / 2)); c = a[y0:int(min(h, y0 + side)), x0:int(min(w, x0 + side))]
     return cv2.resize(c, (px, px), interpolation=cv2.INTER_AREA if side > px else cv2.INTER_CUBIC)
@@ -70,11 +72,15 @@ def faces(im, a, kind):
         if min(x, y, w - x - fw, h - y - fh) < -.08 * size: continue  # (cut by the picture's edge)
         cx, cy = x + fw / 2, y + fh / 2 + size * (.04 if how == 'photo' else -.08); gx, gy = min(max(cx, side / 2), w - side / 2), min(max(cy, side / 2), h - side / 2)
         if max(abs(gx - cx), abs(gy - cy)) > .3 * size: continue      # (it would sit at the side of its circle)
-        big = side * up; f = cut(a, gx, gy, side, 200)
-        res.append(dict(im=im, f=[round(gx / w, 3), round(gy / h, 3), round(m / side, 2)], big=big, sure=sure, how=how, fine=fine(cut(a, gx, gy, side, 400)),
+        if not again(cut(a, gx, gy, side, 400), how): continue
+        big = side * up
+        res.append(dict(im=im, f=[round(gx / w, 3), round(gy / h, 3), round(m / side, 2)], big=big, sure=sure, how=how, fine=fine(cut(a, x + fw / 2, y + fh / 2, size, 200)),
                         who=people.feature(people.alignCrop(a, row)) if row is not None else None, face=cv2.cvtColor(cut(a, x + fw / 2, y + fh / 2, size, 48), cv2.COLOR_BGR2GRAY), wide=cv2.cvtColor(cut(a, x + fw / 2, y + fh / 2, size * 1.5, 72), cv2.COLOR_BGR2GRAY),
                         good=TRUST[im['o']] * sure * front * min(1, big / 600) ** .4))
     return res
+def same_spot(p, q):
+    z = p['f'][2]; r = p['im']['w'] / p['im']['h']
+    return p['im'] is q['im'] and ((p['f'][0] - q['f'][0]) ** 2 * max(1, r) ** 2 + (p['f'][1] - q['f'][1]) ** 2 * max(1, 1 / r) ** 2) ** .5 < .42 / min(z, q['f'][2])  # (two heads together: two circles of the same)
 def same_art(p, q): return max(float(cv2.matchTemplate(cv2.resize(q['wide'], (n, n)), p['face'], cv2.TM_CCOEFF_NORMED).max()) for n in (62, 67, 72, 77, 84)) > .72
 def same_one(p, q): return p['who'] is not None and q['who'] is not None and people.match(p['who'], q['who'], cv2.FaceRecognizerSF_FR_COSINE) > .4
 
@@ -95,7 +101,7 @@ for s in d['sets']:
             if a is not None: got += faces(im, a, s['k'])
         got.sort(key=lambda p: -p['good']); own, more = [], []
         for p in got:
-            if p['fine'] < 1.2 or any(same_art(p, q) or same_art(q, p) for q in own + more): continue
+            if p['fine'] < 1.2 or any(same_spot(p, q) or same_art(p, q) or same_art(q, p) for q in own + more): continue
             (more if any(same_one(p, q) for q in own) else own).append(p)
         c = own[:CHARS]; c += more[:max(0, 4 - len(c))]     # (somebody twice only where there are few)
         print(f"{s['k']:7}{t['n'][:40]:41}{len(ims):3} pictures{len(got):4} faces{len(own):4} kept, {len(more)} more   " + ' '.join(f"{p['im']['o'][0]}{p['how'][0]}{round(p['big'])}/{p['fine']:.1f}" for p in c), flush=True)

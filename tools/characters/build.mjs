@@ -49,7 +49,8 @@ async function films() {
 async function series() {
   const top = (await get('https://v3-cinemeta.strem.io/catalog/series/top.json')).metas.slice(0, 60), res = [];
   for (const m of top) { if (pick(res).length >= TITLES) break;
-    const s = /^tt\d+$/.test(m.id) && await get('https://api.tvmaze.com/lookup/shows?imdb=' + m.id); if (!s || !['Scripted', 'Animation'].includes(s.type) || (s.type === 'Animation' && s.language === 'Japanese')) continue; // (not the ones about real people; an anime: in its own set)
+    const s = /^tt\d+$/.test(m.id) && await get('https://api.tvmaze.com/lookup/shows?imdb=' + m.id); if (!s || !['Scripted', 'Animation'].includes(s.type) || (s.type === 'Animation' && s.language === 'Japanese')) continue; // (an anime: in its own set)
+    if ((m.genres || m.genre || []).includes('Biography') || /\b(true (story|events?)|real events?|unsolved murder|based on the (life|murder|case))\b/i.test(s.summary || '')) continue; // (real people's lives, and deaths, are no picture for a profile)
     const cast = await get(`https://api.tvmaze.com/shows/${s.id}/cast`) || [];
     res.push({ i: m.id, z: s.id, n: s.name, c: uniq(cast.filter(x => x.character?.name).map(x => ({ n: plain(x.character.name), p: x.character.image?.original }))) }); }
   console.log('series:', res.length, 'asked'); return pick(res); }
