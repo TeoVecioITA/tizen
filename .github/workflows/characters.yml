@@ -34,19 +34,24 @@ jobs:
       - name: This week's
         if: ${{ !env.FRESH }}
         run: |
-          node tools/characters/build.mjs new.json
-      - name: Where the faces are (without it the list still goes out)
+          node tools/characters/build.mjs found.json
+      - name: The faces in their artwork
         if: ${{ !env.FRESH }}
-        continue-on-error: true
-        timeout-minutes: 14
+        timeout-minutes: 25
         run: |
-          python3 -m venv v && v/bin/pip -q install --only-binary=:all: numpy==1.26.4 opencv-python-headless==4.10.0.84
-          curl -fsSL -m 60 -o yunet.onnx https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
-          curl -fsSL -m 60 -o drawn.xml https://raw.githubusercontent.com/nagadomi/lbpcascade_animeface/master/lbpcascade_animeface.xml
-          sha256sum yunet.onnx drawn.xml
-          cp new.json framed.json; v/bin/python tools/characters/frames.py framed.json list/v1.json yunet.onnx drawn.xml && mv framed.json new.json
+          python3 -m venv v && v/bin/pip -q install --only-binary=:all: numpy==1.26.4 opencv-python-headless==4.10.0.84 onnxruntime==1.20.1
+          zoo=https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models
+          curl -fsSL -m 90 --retry 3 -o yunet.onnx $zoo/face_detection_yunet/face_detection_yunet_2023mar.onnx
+          curl -fsSL -m 90 --retry 3 -o sface.onnx $zoo/face_recognition_sface/face_recognition_sface_2021dec.onnx
+          curl -fsSL -m 90 --retry 3 -o drawn.onnx https://huggingface.co/deepghs/anime_face_detection/resolve/784dc4c0bb692351ddcdbe6131a050b17d3025d5/face_detect_v1.4_s/model.onnx
+          sha256sum -c - <<'SUMS'
+          8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4  yunet.onnx
+          0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79  sface.onnx
+          403b5bc93b6ff789b7d183418df4a1364049bac00c24acd927604a7ff6891483  drawn.onnx
+          SUMS
+          v/bin/python tools/characters/faces.py found.json new.json yunet.onnx sface.onnx drawn.onnx
       - name: Sent out
         if: ${{ !env.FRESH }}
         run: |
-          mkdir -p list; cp new.json list/v1.json; date +%s > list/updated
+          mkdir -p list; cp new.json list/v2.json; date +%s > list/updated
           cd list; git add -A; git commit -qm "Characters, $(date -u +%F)"; git push -q origin HEAD:refs/heads/characters
