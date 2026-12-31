@@ -1,0 +1,39 @@
+# The characters a profile's picture can be chosen from (ten films, ten series, ten anime), made again every week with nobody's help
+# (tools/characters/build.mjs) and kept in the branch characters, where the app reads it. One that fails changes nothing: the last list
+# stays, and Wednesday tries again when Tuesday's did not come.
+name: Characters
+on:
+  schedule:
+    - cron: "41 4 * * 2"
+    - cron: "41 4 * * 3"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/characters.yml", "tools/characters/**"]
+permissions:
+  contents: write
+  actions: write
+concurrency: characters
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Kept on (GitHub turns off the schedule of a fork, and of a repository nothing happens in)
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/characters.yml/enable"
+      - uses: actions/checkout@v4
+      - name: The last list
+        run: |
+          git config --global user.name "github-actions[bot]"; git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin characters; then git fetch -q --depth 1 origin characters && git worktree add -q list FETCH_HEAD
+          else git worktree add -q --detach list && git -C list checkout -q --orphan first && git -C list rm -rfq .; fi
+          age=$(( ( $(date +%s) - $(cat list/updated 2>/dev/null || echo 0) ) / 86400 )); echo "$age days old"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$age" -lt 3 ]; then echo "FRESH=1" >> "$GITHUB_ENV"; fi
+      - name: This week's
+        if: ${{ !env.FRESH }}
+        run: |
+          node tools/characters/build.mjs new.json
+          mkdir -p list; cp new.json list/v1.json; date +%s > list/updated
+          cd list; git add -A; git commit -qm "Characters, $(date -u +%F)"; git push -q origin HEAD:refs/heads/characters
