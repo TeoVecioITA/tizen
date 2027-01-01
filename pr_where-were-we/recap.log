@@ -1,0 +1,93 @@
+[recap] shown for 27 s
+[recap] shown for 27 s
+/home/runner/work/tizen/tizen/app/src/screens/recap.c:32:51: runtime error: left shift of 165 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/recap.c:33:39: runtime error: left shift of 130 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/recap.c:33:80: runtime error: left shift of 240 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/recap.c:34:51: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/recap.c:35:53: runtime error: left shift of 225 by 24 places cannot be represented in type 'int'
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+/home/runner/work/tizen/tizen/app/src/screens/recap.c:36:60: runtime error: left shift of 165 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/ui/btnrow.c:24:81: runtime error: left shift of 240 by 24 places cannot be represented in type 'int'
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+[recap] shown for 27 s
+[recap] shown for 15 s
+[recap] shown for 45 s
+990 checks, 0 failed

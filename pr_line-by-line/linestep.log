@@ -1,0 +1,8 @@
+14 checks, 0 failed
+/home/runner/work/tizen/tizen/app/src/screens/linecard.c:24:158: runtime error: left shift of 226 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/linecard.c:27:58: runtime error: left shift of 170 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/linecard.c:28:123: runtime error: left shift of 190 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/tests/svg/svg.h:46:376: runtime error: left shift of 230 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/linecard.c:28:230: runtime error: left shift of 190 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/linecard.c:26:169: runtime error: left shift of 140 by 24 places cannot be represented in type 'int'
+1120 checks, 0 failed

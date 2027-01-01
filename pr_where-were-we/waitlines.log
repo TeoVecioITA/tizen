@@ -1,0 +1,36 @@
+/home/runner/work/tizen/tizen/app/tests/waitlines/test.c: In function ‘main’:
+/home/runner/work/tizen/tizen/app/tests/waitlines/test.c:52:5: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+   52 |     for (double t = 0; t < 5; t += 0.1) l = wl_slot(&s, 1, t, "A", 1, &c, &h, NULL, 1); l = wl_slot(&s, 1, 5.1, "B", 1, &c, &h, NULL, 1); CHECK(!strcmp(l, "B"), "a calm change ends the line at once too");
+      |     ^~~
+/home/runner/work/tizen/tizen/app/tests/waitlines/test.c:52:89: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+   52 |     for (double t = 0; t < 5; t += 0.1) l = wl_slot(&s, 1, t, "A", 1, &c, &h, NULL, 1); l = wl_slot(&s, 1, 5.1, "B", 1, &c, &h, NULL, 1); CHECK(!strcmp(l, "B"), "a calm change ends the line at once too");
+      |                                                                                         ^
+/home/runner/work/tizen/tizen/app/src/core/waitlines.c: In function ‘wl_platform’:
+/home/runner/work/tizen/tizen/app/src/core/waitlines.c:14:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   14 |   if (strstr(d, "webOS")) return WL_PLAT_LG; if (strstr(d, "Tizen") || strstr(d, "Samsung")) return WL_PLAT_SAMSUNG;
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/waitlines.c:14:46: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   14 |   if (strstr(d, "webOS")) return WL_PLAT_LG; if (strstr(d, "Tizen") || strstr(d, "Samsung")) return WL_PLAT_SAMSUNG;
+      |                                              ^~
+/home/runner/work/tizen/tizen/app/src/core/waitlines.c:15:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   15 |   if (strstr(d, "Android TV")) return WL_PLAT_ATV; if (strstr(d, "Android")) return WL_PLAT_PHONE; return WL_PLAT_OTHER;
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/waitlines.c:15:52: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   15 |   if (strstr(d, "Android TV")) return WL_PLAT_ATV; if (strstr(d, "Android")) return WL_PLAT_PHONE; return WL_PLAT_OTHER;
+      |                                                    ^~
+/home/runner/work/tizen/tizen/app/src/core/waitlines.c: In function ‘time_pool’:
+/home/runner/work/tizen/tizen/app/src/core/waitlines.c:22:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   22 |   if (!weekend(c->wday) && h < 21) return WLP_AFTERWORK; return WLP_EVENING;
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/waitlines.c:22:58: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   22 |   if (!weekend(c->wday) && h < 21) return WLP_AFTERWORK; return WLP_EVENING;
+      |                                                          ^~~~~~
+/home/runner/work/tizen/tizen/app/src/core/waitlines.c: In function ‘choose_pool’:
+/home/runner/work/tizen/tizen/app/src/core/waitlines.c:50:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   50 |     if (c->act == WL_ACT_FILM) return WLP_FILM; if (c->act == WL_ACT_RESUME) return WLP_RESUME; if (c->act == WL_ACT_FIRSTTODAY) return WLP_FIRSTTODAY; }
+      |     ^~
+/home/runner/work/tizen/tizen/app/src/core/waitlines.c:50:49: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   50 |     if (c->act == WL_ACT_FILM) return WLP_FILM; if (c->act == WL_ACT_RESUME) return WLP_RESUME; if (c->act == WL_ACT_FIRSTTODAY) return WLP_FIRSTTODAY; }
+      |                                                 ^~
+waitlines: all passed
+translations: 27 languages x 145 lines, all present and sound

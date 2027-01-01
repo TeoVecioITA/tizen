@@ -1,0 +1,13 @@
+24 checks, 0 failed
+/home/runner/work/tizen/tizen/app/src/screens/castrow.c:36:74: runtime error: left shift of 205 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/castrow.c:36:114: runtime error: left shift of 205 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/castrow.c:37:87: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/castrow.c:37:168: runtime error: left shift of 165 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/castrow.c:43:173: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/castrow.c:45:51: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/castrow.c:45:161: runtime error: left shift of 160 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/castrow.c:33:80: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/castrow.c:48:150: runtime error: left shift of 190 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/tests/svg/svg.h:46:376: runtime error: left shift of 230 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/castrow.c:40:88: runtime error: left shift of 200 by 24 places cannot be represented in type 'int'
+224 checks, 0 failed
