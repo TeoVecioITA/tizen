@@ -1,6 +1,7 @@
-pr/home-trailers-2
-pr/translated-titles
-pr/kids-profiles
-pr/kids-time-a-day
-pr/your-year
-pr/copy-of-a-profile
+pr/discover-catalogs
+pr/discover-folders
+pr/platform-tiles
+pr/pick-for-me
+pr/calendar
+pr/top-bar-icons
+pr/new-while-away
