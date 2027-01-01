@@ -1,3 +1,7 @@
-pr/anime-filler
-pr/scene-after-credits
-pr/source-filters
+pr/find-a-line
+pr/random-episode
+pr/own-lists
+pr/hide-watched
+pr/recent-searches
+pr/tell-me-when
+pr/watch-it-again
