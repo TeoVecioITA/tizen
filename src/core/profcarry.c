@@ -87,11 +87,11 @@ static Job *jobs, **jobsTail = &jobs; static Res *res; static int worker;
    first (offline, or before the library's first answer) put a list holding only this device's main over the
    account's, the other profiles gone from it for every device that comes later. A write the account did not take is
    written again (it was counted as sent and never retried) */
-static int gotOnce, readsPending; static volatile int writeFailed, writeTaken, puts; /* puts: writes asked whose answer has not come */
-static void on_put(int st, const unsigned char *b, size_t n, void *ud) { (void)b; (void)n; (void)ud; puts = 0; if (st != 200) writeFailed = 1; else writeTaken = 1; } /* (taken: what was written is kept as sent only now, profcarry's tick) */
+static int gotOnce, readsPending; static volatile int writeFailed, writeTaken, putOut; /* putOut: writes asked whose answer has not come */
+static void on_put(int st, const unsigned char *b, size_t n, void *ud) { (void)b; (void)n; (void)ud; putOut = 0; if (st != 200) writeFailed = 1; else writeTaken = 1; } /* (taken: what was written is kept as sent only now, profcarry's tick) */
 static void put(const char *key, cJSON *changes) { if (!key[0] || !cJSON_GetArraySize(changes)) { cJSON_Delete(changes); return; }
   cJSON *o = cJSON_CreateObject(); cJSON_AddStringToObject(o, "authKey", key); cJSON_AddStringToObject(o, "collection", "libraryItem"); cJSON_AddItemToObject(o, "changes", changes);
-  char *body = cJSON_PrintUnformatted(o); cJSON_Delete(o); puts = 1; net_post_json(STREMIO_API "/api/datastorePut", body, on_put, NULL); free(body); }
+  char *body = cJSON_PrintUnformatted(o); cJSON_Delete(o); putOut = 1; net_post_json(STREMIO_API "/api/datastorePut", body, on_put, NULL); free(body); }
 static void *work(void *u) { (void)u;
   for (;;) { pthread_mutex_lock(&qmu); while (!jobs) pthread_cond_wait(&qcv, &qmu); Job *j = jobs; jobs = j->next; if (!jobs) jobsTail = &jobs; pthread_mutex_unlock(&qmu);
     const cJSON *e;
@@ -184,11 +184,11 @@ static void again_for(const char *id) { unsigned *s = slot(id); if (s) *s = 0; p
    marked, and from then on only changes go (profcarry_lib_changed) */
 #define LIB_STEP 50
 static void libs_push(Uint32 now) {
-  static Uint32 at; if (puts || (at && now - at < 1500)) return; char k[16];
+  static Uint32 at; if (putOut || (at && now - at < 1500)) return; char k[16];
   for (int i = 0; i < profiles_count(); i++) { const Profile *p = profiles_at(i); if (!profsync_lib_ok(p->id)) continue; snprintf(k, sizeof k, "+%.11s", p->id); unsigned *s = slot(k); if (!s || *s) continue; at = now ? now : 1;
     cJSON *m = profsync_plib_items(p->id, have_of(p->id)), *it; if (!m) { *s = 1; sent_save(); CLOG("[carry] a library is on the account whole\n"); return; }
     char iso[40]; iso_now(iso, sizeof iso); cJSON *w = cJSON_CreateArray(); cJSON_ArrayForEach(it, cJSON_GetObjectItemCaseSensitive(m, "items")) { const cJSON *t = cJSON_GetObjectItemCaseSensitive(it, "_id"); have_put(p->id, it); if (strlen(t->valuestring) >= 100) continue; char nm[200]; snprintf(nm, sizeof nm, "%s%s:%s", nm_lib(), p->id, t->valuestring); add_write(w, nm, it, iso); }
-    if (cJSON_GetArraySize(w)) puts = 1; submit(1, w); cJSON_Delete(m); return; } }
+    if (cJSON_GetArraySize(w)) putOut = 1; submit(1, w); cJSON_Delete(m); return; } }
 void profcarry_tick(void) {
   /* the opened entries, merged here (the store is the main thread's) */
   { pthread_mutex_lock(&qmu); Res *r = NULL; if (!readsPending && !fetching) { r = res; res = NULL; } pthread_mutex_unlock(&qmu); /* (all the pages asked for, together) */
