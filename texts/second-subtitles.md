@@ -26,7 +26,7 @@ People who watch together, or who are learning a language, may want two language
 - Four lines at most. Signs that the file places on the picture are not repeated.
 - A downloaded second subtitle is one more request to the subtitle address already in the list; no new service.
 - The subtitle delay belongs to one file, so it moves the second language only when both come from the same place (both in the file, or both downloaded).
-- The player lists 16 tracks of a file at most. If `pr/subtitles-all-tracks` goes in too, the two `16` in `sub2_tab` and `sub2_auto` should become `EMB_MAX`.
+- The player lists 16 tracks of a file at most. If https://github.com/stremio-origin/tizen/pull/36 goes in too, the two `16` in `sub2_tab` and `sub2_auto` should become `EMB_MAX`.
 
 **Testing**
 
