@@ -1,0 +1,23 @@
+src/core/audorig.c: In function ‘aud_pick_original’:
+src/core/audorig.c:8:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+    8 |   if (!orig || !*orig || !t || n <= 0) return -1; int best = -1, bs = -1;
+      |   ^~
+src/core/audorig.c:8:51: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+    8 |   if (!orig || !*orig || !t || n <= 0) return -1; int best = -1, bs = -1;
+      |                                                   ^~~
+ok: Spirited Away -> #1 jpn
+ok: Your Name (Ukrainian dub first; DTS not played here: the FLAC one) -> #5 jpn
+ok: Your Name, DTS played here -> #3 jpn
+ok: Attack on Titan (English dub first; TrueHD not played here: the AC-3 one) -> #4 jpn
+ok: Your Name, 5.3 GB copy (English default, AAC) -> #2 jpn
+ok: Attack on Titan, a TV that plays TrueHD -> #3 jpn
+ok: Demon Slayer (English first) -> #2 jpn
+ok: Demon Slayer (commentary in Japanese too) -> #1 jpn
+ok: Pan's Labyrinth -> #1 spa
+ok: The Secret in Their Eyes (Russian first) -> #3 spa
+ok: Money Heist (one track) -> #1 spa
+ok: The Orphanage (Portuguese default) -> #1 spa
+ok: The Orphanage (Russian dub first) -> #3 spa
+ok: no track in the original language -> #0 (the file's own)
+ok: original unknown -> #0 (the file's own)
+audorig: all passed

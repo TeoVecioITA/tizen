@@ -1,0 +1,37 @@
+8 choices of Appearance, all in Home Studio
+/home/runner/work/tizen/tizen/app/src/screens/folders.c:127:154: runtime error: left shift of 240 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/folders.c:131:90: runtime error: left shift of 225 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/folders.c:44:102: runtime error: left shift of 250 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/tests/folders/test_folders.c:44:236: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/folders.c:40:46: runtime error: left shift of 200 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/ui/platlogo.c:87:64: runtime error: left shift of 250 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/folders.c:242:44: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/folders.c:246:74: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/folders.c:247:232: runtime error: left shift of 150 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/tests/folders/test_folders.c:46:277: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/folders.c:252:75: runtime error: left shift of 191 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/folders.c:39:52: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/folders.c:42:89: runtime error: left shift of 205 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/folders.c:138:80: runtime error: left shift of 191 by 24 places cannot be represented in type 'int'
+11333 checks, 0 failed
+pl_nfx     0.550  82%
+pl_nfx_w   3.704  44%
+pl_nfx     0.550  82%
+pl_amp     3.175  28%
+pl_dnp     1.835  17%
+pl_atp     2.041  42%
+pl_hbm     2.439  76%
+pl_hbm_w   6.435  60%
+pl_pmp     1.227  60%
+pl_pmp_w   4.348  21%
+pl_sky     1.639  38%
+pl_sst     4.348  38%
+pl_cru     1.000  56%
+pl_hlu     3.030  47%
+pl_mub     1.005  43%
+pl_mub_w   3.333  33%
+pl_rai     2.353  47%
+pl_med     2.198  25%
+pl_tim     5.882  44%
+pl_sta     4.348  60%
+102 checks, 0 failed

@@ -1,0 +1,4 @@
+/home/runner/work/tizen/tizen/app/src/ui/navtab.c:37:64: runtime error: left shift of 184 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/ui/navtab.c:38:64: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/ui/navtab.c:35:91: runtime error: left shift of 184 by 24 places cannot be represented in type 'int'
+1870 checks, 0 failed

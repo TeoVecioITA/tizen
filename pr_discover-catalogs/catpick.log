@@ -1,0 +1,10 @@
+/home/runner/work/tizen/tizen/app/src/screens/catpick.c:71:61: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/catpick.c:72:49: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/catpick.c:78:34: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/catpick.c:89:121: runtime error: left shift of 245 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/catpick.c:90:144: runtime error: left shift of 135 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/catpick.c:94:84: runtime error: left shift of 170 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/tests/svg/svg.h:46:376: runtime error: left shift of 230 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/catpick.c:94:175: runtime error: left shift of 170 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/catpick.c:95:92: runtime error: left shift of 170 by 24 places cannot be represented in type 'int'
+62383 checks, 0 failed
