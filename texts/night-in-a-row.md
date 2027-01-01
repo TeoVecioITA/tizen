@@ -27,7 +27,7 @@ Planning an evening ("first this episode, then that film") means going back to t
 - Lengths come from the title's details, or a usual one (110 and 45 minutes) until they are known, so the hours are an estimate.
 - Requests: the details of the titles in the list that the app does not have yet, while the card is open or one of them plays.
 - The list stays on this TV, for each profile.
-- `cwmenu.c`, `homeslots.c` and `board.c` are also changed by the request "Lists of one's own, each a row on Home" and the request "Tell me when a film can be watched", at the same lines: taking more than one of them needs a small merge by hand.
+- `cwmenu.c`, `homeslots.c` and `board.c` are also changed by https://github.com/stremio-origin/tizen/pull/68 and https://github.com/stremio-origin/tizen/pull/69, at the same lines: taking more than one of them needs a small merge by hand.
 
 **Testing**
 
