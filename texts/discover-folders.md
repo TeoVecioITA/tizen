@@ -16,7 +16,7 @@
 - `src/screens/board.c`, `whos.c`: Back from the earlier page, and the folders made again when the profile changes.
 
 **Worth knowing**
-- Built on `pr/discover-catalogs`: only the last commit is new here.
+- Built on https://github.com/stremio-origin/tizen/pull/52: only the last commit is new here.
 - It changes the first thing seen in Discover for everybody, and there is no setting to go back to the old opening page. You may want one.
 - The folders bring no new catalogs: they only ask the addons already installed. For a tile with no picture of its own, a catalog of that folder is asked for a cover, two at a time and only for tiles in view.
 - Services are recognised by the catalogs' names, so one with an unusual name stays among its addon's own.

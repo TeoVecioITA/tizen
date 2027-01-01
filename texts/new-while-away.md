@@ -16,7 +16,7 @@
 - `src/core/store.c`: when the last visit was and what was dismissed, kept for each profile on the device.
 
 **Worth knowing**
-- Built on `pr/calendar`: only the last commit is new here.
+- Built on https://github.com/stremio-origin/tizen/pull/53: only the last commit is new here.
 - It is on by default, so viewers will meet it without touching a setting.
 - It needs an addon that gives episode dates. For an anime under its own number the dates come from the Calendar's data.
 - Network: no requests of its own, but a moment after the start it lets the Calendar bring its dates up to date in the background, once a visit and for a minute at most, even if the Calendar is never opened.

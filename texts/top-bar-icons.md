@@ -14,7 +14,7 @@
 
 **Worth knowing**
 - Nothing changes for someone who does not touch the setting.
-- It is made for the three tabs of today. With `pr/calendar` merged too, `navtab` needs a fourth tab: `NAVTAB_N` to 4, a calendar icon, the word Calendar in the setting's description, and the fourth tab in `tests/topbar`. The fork has them, and the two can be joined on request.
+- It is made for the three tabs of today. With https://github.com/stremio-origin/tizen/pull/53 merged too, `navtab` needs a fourth tab: `NAVTAB_N` to 4, a calendar icon, the word Calendar in the setting's description, and the fourth tab in `tests/topbar`. The fork has them, and the two can be joined on request.
 - No network requests.
 
 **Testing**

@@ -1,6 +1,6 @@
 # Line by line: hear the line just said again, or go to the next
 
-Built on `pr/find-a-line`: only the last commit is new here.
+Built on https://github.com/stremio-origin/tizen/pull/54: only the last commit is new here.
 
 **Why**: a missed line means jumping back a fixed number of seconds and waiting for it. This goes back exactly to where the line starts.
 
