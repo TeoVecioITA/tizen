@@ -4,9 +4,10 @@
 #define SB_BTNROW_H
 #include "core/anim.h"
 #define BTNROW_MAX 4
-typedef struct { int n, sel; char lb[BTNROW_MAX][80]; const char *ic[BTNROW_MAX]; Tween r; float x[BTNROW_MAX], w[BTNROW_MAX], y, h; } BtnRow;
+typedef struct { int n, sel; char lb[BTNROW_MAX][80]; const char *ic[BTNROW_MAX]; unsigned char red[BTNROW_MAX]; Tween r; float x[BTNROW_MAX], w[BTNROW_MAX], y, h; } BtnRow;
 void  btnrow_clear(BtnRow *b);
 void  btnrow_add(BtnRow *b, const char *label, const char *icon);
+void  btnrow_red(BtnRow *b, int i);              /* this one in red, in focus or not: what asks for a grown-up, or cannot be undone */
 int   btnrow_key(BtnRow *b, int k);              /* K_LEFT / K_RIGHT (already mirrored); 0 at the row's end */
 int   btnrow_ptr(BtnRow *b, float x, float y);   /* the one under the pointer (in focus from now), -1 */
 void  btnrow_tick(BtnRow *b, float dt);
