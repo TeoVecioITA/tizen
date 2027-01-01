@@ -1,0 +1,26 @@
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+/home/runner/work/tizen/tizen/app/src/screens/waitcard.c:59:51: runtime error: left shift of 185 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/waitcard.c:60:40: runtime error: left shift of 130 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/waitcard.c:60:82: runtime error: left shift of 246 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/waitcard.c:61:199: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/waitcard.c:63:113: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/waitcard.c:64:67: runtime error: left shift of 170 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/waitcard.c:65:129: runtime error: left shift of 205 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/waitcard.c:67:214: runtime error: left shift of 235 by 24 places cannot be represented in type 'int'
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+[watchfor] the card
+waitcard: 206 checks, 0 failed
