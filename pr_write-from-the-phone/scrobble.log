@@ -1,0 +1,126 @@
+In file included from /home/runner/work/tizen/tizen/app/src/core/scrobble.c:7:
+/home/runner/work/tizen/tizen/app/src/core/json.h: In function ‘js_numstr’:
+/home/runner/work/tizen/tizen/app/src/core/json.h:19:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   19 |   if (cJSON_IsNumber(v)) return v->valuedouble; if (cJSON_IsString(v) && v->valuestring) { char *e; double d = strtod(v->valuestring, &e); return e != v->valuestring ? d : def; } return def; }
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/json.h:19:49: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   19 |   if (cJSON_IsNumber(v)) return v->valuedouble; if (cJSON_IsString(v) && v->valuestring) { char *e; double d = strtod(v->valuestring, &e); return e != v->valuestring ? d : def; } return def; }
+      |                                                 ^~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c: In function ‘scrobble_profile_ask’:
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:79:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   79 |   if (mono() - prAt < 600) return; prAt = mono(); char h[512]; headers(h, sizeof h, 1);
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:79:36: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   79 |   if (mono() - prAt < 600) return; prAt = mono(); char h[512]; headers(h, sizeof h, 1);
+      |                                    ^~~~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c: In function ‘refresh_now’:
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:101:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  101 |   if (A.refreshing || !A.refresh[0]) return; A.refreshing = 1;
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:101:46: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  101 |   if (A.refreshing || !A.refresh[0]) return; A.refreshing = 1;
+      |                                              ^
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c: In function ‘scrobble_init’:
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:108:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  108 |   if (A.inited) return; A.inited = 1; { char nm[200]; profiles_person_file("trakt.auth", nm, sizeof nm); snprintf(A.path, sizeof A.path, "%s/%s", store_data_dir(), nm); } /* (the person in use: main keeps trakt.auth) */
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:108:25: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  108 |   if (A.inited) return; A.inited = 1; { char nm[200]; profiles_person_file("trakt.auth", nm, sizeof nm); snprintf(A.path, sizeof A.path, "%s/%s", store_data_dir(), nm); } /* (the person in use: main keeps trakt.auth) */
+      |                         ^
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c: In function ‘scrobble_link_start’:
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:137:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  137 |   if (!A.inited) scrobble_init(); memset(&L, 0, sizeof L); L.on = 1; L.tok = (unsigned)(mono() * 1000); L.cb = cb; L.ud = ud;
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:137:35: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  137 |   if (!A.inited) scrobble_init(); memset(&L, 0, sizeof L); L.on = 1; L.tok = (unsigned)(mono() * 1000); L.cb = cb; L.ud = ud;
+      |                                   ^~~~~~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c: In function ‘scrobble_link_poll’:
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:156:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  156 |   if (L.done) return 1; if (!L.on || L.over || !L.device[0]) return L.over || !L.on ? -1 : 0;
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:156:25: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  156 |   if (L.done) return 1; if (!L.on || L.over || !L.device[0]) return L.over || !L.on ? -1 : 0;
+      |                         ^~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c: In function ‘scrobble_get’:
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:168:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  168 |   if (scrobble_state() != TRAKT_LINKED || !A.access[0]) return 0; char url[400], h[512]; snprintf(url, sizeof url, API "%s", path); headers(h, sizeof h, 1);
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:168:67: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  168 |   if (scrobble_state() != TRAKT_LINKED || !A.access[0]) return 0; char url[400], h[512]; snprintf(url, sizeof url, API "%s", path); headers(h, sizeof h, 1);
+      |                                                                   ^~~~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c: In function ‘scrobble_delete’:
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:175:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  175 |   if (scrobble_state() != TRAKT_LINKED || !A.access[0]) return 0; char url[400], h[512]; snprintf(url, sizeof url, API "%s", path); headers(h, sizeof h, 1);
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:175:67: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  175 |   if (scrobble_state() != TRAKT_LINKED || !A.access[0]) return 0; char url[400], h[512]; snprintf(url, sizeof url, API "%s", path); headers(h, sizeof h, 1);
+      |                                                                   ^~~~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c: In function ‘acct_check’:
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:208:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  208 |   if (A.state == TRAKT_OFF || mono() - A.acctAt < 1) return; A.acctAt = mono();
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:208:62: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  208 |   if (A.state == TRAKT_OFF || mono() - A.acctAt < 1) return; A.acctAt = mono();
+      |                                                              ^
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c: In function ‘send’:
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:241:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  241 |   if (!C.media) return; cJSON *b = cJSON_Duplicate(C.media, 1); cJSON_AddNumberToObject(b, "progress", p); q_add(kind, C.key, b); C.lastProg = p;
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/scrobble.c:241:25: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  241 |   if (!C.media) return; cJSON *b = cJSON_Duplicate(C.media, 1); cJSON_AddNumberToObject(b, "progress", p); q_add(kind, C.key, b); C.lastProg = p;
+      |                         ^~~~~
+[trakt] a code to enter at https://trakt.tv/activate (for 600 s)
+[trakt] this TV is connected
+[trakt] connected, its name known
+[trakt] start at 0.2 %
+[trakt] start sent
+[trakt] pause at 0.7 %
+[trakt] pause sent
+[trakt] start at 0.9 %
+[trakt] start sent
+[trakt] start at 20.9 %
+[trakt] start sent
+[trakt] start at 50.0 %
+[trakt] stop at 50.0 %
+[trakt] start sent
+[trakt] stop sent
+[trakt] start at 98.5 %
+[trakt] start sent
+[trakt] stop at 100.0 %
+[trakt] stop sent
+[trakt] start at 0.7 %
+[trakt] start sent
+[trakt] stop at 83.4 %
+[trakt] stop sent
+[trakt] start at 0.4 %
+[trakt] start sent
+[trakt] start at 98.2 %
+[trakt] start sent
+[trakt] stop at 100.0 %
+[trakt] stop sent
+[trakt] start at 0.4 %
+[trakt] start sent
+[trakt] start at 0.1 %
+[trakt] start sent
+[trakt] start at 0.2 %
+[trakt] start failed (0): again in 15 s
+[trakt] start sent
+[trakt] stop at 10.0 %
+[trakt] stop sent (already watched just now)
+[trakt] start at 0.2 %
+[trakt] start refused (401): renewing the access
+[trakt] access renewed
+[trakt] start sent
+[trakt] start at 0.2 %
+[trakt] start refused (401): renewing the access
+[trakt] the access could not be renewed (400): connect again
+[trakt] disconnected
+[trakt] a code to enter at u (for 600 s)
+[trakt] this TV is connected
+[trakt] another Stremio account is signed in: Trakt disconnected
+[trakt] disconnected
+[trakt] a code to enter at u (for 600 s)
+[trakt] this TV is connected
+[trakt] kept for the Stremio account signed in
+[trakt] disconnected
+all ok
