@@ -60,9 +60,11 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
+        with: { path: kitrepo }
       - uses: actions/download-artifact@v4
         with: { path: res, merge-multiple: true }
       - run: |
           cd res; find . -name '*.log' -size +200k -exec sh -c 'tail -c 200k "$1" > t && mv t "$1"' _ {} \;; git init -q -b ci-requests; git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "run ${{ github.run_number }} of ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-requests
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-requests:ci-req-$(cut -d: -f2 ../kitrepo/batch.txt)
