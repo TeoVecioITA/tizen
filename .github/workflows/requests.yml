@@ -1,0 +1,68 @@
+name: One function at a time
+on: { push: { branches: ["check/requests"] } }
+permissions: { contents: write }
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: { refs: "${{ steps.r.outputs.refs }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: echo "refs=$(grep -v '^#' refs.txt | jq -Rnc '[inputs | select(length > 0)]')" >> "$GITHUB_OUTPUT"
+  base: # the toolchain and the libraries, made once
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/cache@v4
+        id: c
+        with: { path: /home/runner/kit, key: kit-1 }
+      - if: steps.c.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with: { ref: build/tizen, path: app }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq cmake ninja-build pkg-config
+          export ORIGIN_BUILD=/home/runner/kit; mkdir -p "$ORIGIN_BUILD"/{src,zig,sdk,tizen/tools}; cd "$ORIGIN_BUILD"
+          get() { curl -fsSL --retry 3 -o "$2" "$1"; echo "$3  $2" | sha256sum -c -; }
+          get https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz zig.tar.xz 1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026
+          tar -xJf zig.tar.xz -C zig --strip-components 1; rm zig.tar.xz
+          get https://github.com/openlgtv/buildroot-nc4/releases/download/2026.11-webos/arm-webos-linux-gnueabi_sdk-buildroot-x86_64.tar.gz sdk.tar.gz 6037927d651a0ee7721337af5ee23f015cde5cfac298cd457db9d5f3df6c56f6
+          tar -xzf sdk.tar.gz -C sdk --strip-components 1; rm sdk.tar.gz
+          curl -fsSL --retry 3 -o src/SDL2-2.30.12.tar.gz https://github.com/libsdl-org/SDL/releases/download/release-2.30.12/SDL2-2.30.12.tar.gz
+          get https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz src/zlib-1.3.1.tar.gz 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
+          echo 'import sys' > tizen/tools/elfcheck.py
+          cd "$GITHUB_WORKSPACE/app"; export ZIG=$ORIGIN_BUILD/zig/zig SDK=$ORIGIN_BUILD/sdk/arm-webos-linux-gnueabi/sysroot
+          SB_RELEASE=1 tools/build-tizen-tpk.sh 2>&1 | tail -5; mkdir -p "$ORIGIN_BUILD/made"; cp -a build/tizen/deps build/tizen/tp "$ORIGIN_BUILD/made/"
+  one:
+    needs: [plan, base]
+    runs-on: ubuntu-24.04
+    strategy: { fail-fast: false, max-parallel: 18, matrix: { ref: "${{ fromJson(needs.plan.outputs.refs) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: kitrepo }
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.ref }}", path: app }
+      - uses: actions/cache/restore@v4
+        with: { path: /home/runner/kit, key: kit-1, fail-on-cache-miss: true }
+      - run: for i in 1 2 3; do timeout 120 sudo apt-get update -q && timeout 240 sudo apt-get install -yq --no-install-recommends ffmpeg mkvtoolnix zlib1g-dev libcurl4-openssl-dev clang cmake ninja-build pkg-config && exit 0; done; exit 1
+      - name: The library for the TV, and its tests
+        run: |
+          N=$(echo "${{ matrix.ref }}" | tr / _); O="$GITHUB_WORKSPACE/res/$N"; mkdir -p "$O"; cd app; r=0
+          ( export ORIGIN_BUILD=/home/runner/kit ZIG=/home/runner/kit/zig/zig SDK=/home/runner/kit/sdk/arm-webos-linux-gnueabi/sysroot
+            mkdir -p build/tizen; cp -a $ORIGIN_BUILD/made/* build/tizen/; SB_RELEASE=1 tools/build-tizen-tpk.sh && python3 tools/tizen-libcheck.py build/tizen/libstremioorigin.so ) > "$O/build.log" 2>&1 || { echo "BUILD FAILED" >> "$O/summary.txt"; r=1; }
+          grep -E 'error:|warning:|undefined' "$O/build.log" | grep -v third_party | sort -u | head -80 > "$O/said.txt" || true
+          for f in assets/i18n/*.json; do python3 -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$f" || { echo "BAD JSON $f" >> "$O/summary.txt"; r=1; }; done
+          bash ../kitrepo/all-tests.sh ../res/$N || r=1; rm -rf "$O/pages"; cat "$O/summary.txt"; exit $r
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "r${{ strategy.job-index }}", path: res }
+  tell:
+    needs: one
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: res, merge-multiple: true }
+      - run: |
+          cd res; find . -name '*.log' -size +200k -exec sh -c 'tail -c 200k "$1" > t && mv t "$1"' _ {} \;; git init -q -b ci-requests; git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "run ${{ github.run_number }} of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-requests
