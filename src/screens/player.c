@@ -3318,7 +3318,7 @@ void player_tick(float dt) {
     if (vs == VID_ENDED && !P.ended) { P.ended = 1; int wf = wrong_file(); if (!wf) scrobble_player_end(video_time(), dur(), 1); save_progress(1); mark_watched(); if (!wf && (night_on() || (P.next.has && strcmp(store_get("bingeWatch", "true"), "false") && strcmp(store_get("enableNextVideo", "true"), "false")))) P.endGoAt = now_() + 0.6; else close_player(0, 0); }
     if (P.mode == 8 || P.mode == 9 || P.mode == 11 || P.mode == 12) return; /* (asking: nothing starts, nothing else comes up) */
     if (P.endGoAt && now_() >= P.endGoAt) { P.endGoAt = 0; if (still_hold()) return; if (night_on()) night_go(); else go_next(); if (!P.open || P.closing) return; }
-    { static unsigned fv; if (P.videos && fv != filler_version()) { fv = filler_version(); if (filler_skip_on() && !NP.m && !NP.prepped) { fill_from_meta(); build_btns(); } } } /* (the fillers' list came after the episode: what comes next, again) */
+    { static unsigned fv; if (P.videos && fv != filler_version()) { fv = filler_version(); if (filler_skip_on() && !NP.m && !NP.prepped) { P.next.has = 0; fill_from_meta(); build_btns(); } } } /* (the fillers' list came after the episode: what comes next, again) */
     sting_tick(); check_prompt();
     if (P.prompt.autoN && (P.prompt.k == 1 || P.prompt.k == 2) && now_() - P.prompt.t0 >= P.prompt.adur && !paused()) prompt_go(0);
     else if (P.prompt.autoN && P.prompt.k == 3 && now_() - P.prompt.t0 >= 10) { P.prompt.autoN = 0; if (!still_hold()) auto_go(); }
