@@ -26,7 +26,7 @@ enum { G_WHO, G_TYPE, G_TIME, G_GENRE, G_GO, G_OPEN, G_NEXT, G_CHANGE };
 static const int MINS[3][5] = { { 0, 30, 60, 90, 120 }, { 0, 90, 120, 150, -1 }, { 0, 30, 45, 60, -1 } }; /* the times to choose from: either, films (hardly any is under an hour), an episode */
 static int min_ok(int type, int m) { for (int i = 0; i < 5; i++) if (MINS[type][i] == m) return m >= 0; return 0; }
 typedef struct { int g, v; float x, y, w, h; char lb[96]; } Btn;
-static struct { int on, stage, keep, f, nb, ng, st; Btn b[MAXB]; float h, ly[4]; const char *gen[24]; int nw; struct { char id[40], lb[96]; } who[8]; PickAsk a; TmdbWait tw; Tween op, sw; Nudge nudge; } C; /* stage: 0 asking, 1 the title; keep: a title's page was opened from here */
+static struct { int on, stage, keep, f, nb, ng, st; Btn b[MAXB]; float h, ly[4]; char gen[24][96], person[16]; int nw; struct { char id[40], lb[96]; } who[8]; PickAsk a; TmdbWait tw; Tween op, sw; Nudge nudge; } C; /* stage: 0 asking, 1 the title; keep: a title's page was opened from here */
 
 static void people(void) { /* who else it can be for: the account's other profiles, never a Kids one */
   C.nw = 0; if (kids_on()) return; for (int i = 0; i < profiles_count() && C.nw < 8; i++) { const Profile *p = profiles_at(i); if (!p || p->kids || !strcmp(p->id, profiles_active())) continue; snprintf(C.who[C.nw].id, sizeof C.who[0].id, "%s", p->id); if (p->name[0]) snprintf(C.who[C.nw].lb, sizeof C.who[0].lb, "%s", T1("Me and {name}", "name", p->name)); else snprintf(C.who[C.nw].lb, sizeof C.who[0].lb, "%s", T("Me and the main profile")); C.nw++; } }
@@ -48,7 +48,7 @@ static int first_of(int g) { int at = -1; for (int i = 0; i < C.nb; i++) if (C.b
 static void stage(int s) { C.stage = s; C.f = 0; tween_set(&C.sw, 0); tween_to(&C.sw, 1, 0.28f, EASE_OUT); layout(); }
 
 void pickcard_open(void) {
-  if (C.on) return; C.ng = pick_genres(C.gen, 24); people(); C.on = 1; load(); app_overlay = &pickScreen; tween_set(&C.op, 0); tween_to(&C.op, 1, 0.25f, EASE_CSS_EASE);
+  if (C.on) return; if (strcmp(C.person, profiles_active())) { pick_stop(); C.keep = 0; snprintf(C.person, sizeof C.person, "%s", profiles_active()); } /* (found for another person) */ C.ng = pick_genres(C.gen, 24); people(); C.on = 1; load(); app_overlay = &pickScreen; tween_set(&C.op, 0); tween_to(&C.op, 1, 0.25f, EASE_CSS_EASE);
   int back = C.keep && pick_state() == PICK_FOUND; C.keep = 0; stage(back); if (!back) C.f = first_of(C.nw ? G_WHO : G_TYPE); }
 static void close_(void) { if (!C.on) return; C.on = 0; if (!C.keep) pick_stop(); if (app_overlay == &pickScreen) app_overlay = NULL; tween_to(&C.op, 0, 0.18f, EASE_CSS_EASE); }
 static void act(void) {

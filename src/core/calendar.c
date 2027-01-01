@@ -159,7 +159,8 @@ static int ser_pick(unsigned *h) { /* who is asked about, and a number that chan
   return n; }
 static unsigned pickHash;
 static void ser_ask(void) {
-  unsigned h; int n = ser_pick(&h); if (n < 0) return; pickHash = h;
+  unsigned h; int n = ser_pick(&h); pickHash = h; S.retryAt = 0;
+  if (n <= 0) { nP = 0; free(SE.v); memset(&SE, 0, sizeof SE); own_list(); S.at = now_s(); seChanged = 1; return; } /* (none followed, another person's: nothing of the ones before) */
   nP = n; memset(P, 0, sizeof P); for (int i = 0; i < n; i++) { snprintf(P[i].id, sizeof P[i].id, "%s", js_str(picks[i], "_id", "")); snprintf(P[i].type, sizeof P[i].type, "%s", js_str(picks[i], "type", "")); }
   free(S.tmp.v); memset(&S.tmp, 0, sizeof S.tmp); S.pending = 1; S.gotAny = 0; S.busy = 1;
   cJSON *a = sb_addons(); const cJSON *ad;
@@ -248,8 +249,8 @@ static void merge(void) {
 
 static unsigned seenLib; static double nextBuild; static int started;
 static void ser_look(void) { /* asked when it is time, and as soon as a series comes in or goes */
-  if (S.busy || !sb_signed_in() || now_s() < S.retryAt) return; unsigned h; int lib = seenLib != lib_version(); if (S.at && now_s() - S.at <= EVERY && !lib) return;
-  seenLib = lib_version(); if (S.at && now_s() - S.at <= EVERY && (ser_pick(&h) < 0 || h == pickHash)) return; ser_ask(); }
+  if (S.busy || !sb_signed_in()) return; unsigned h; int lib = seenLib != lib_version(), rest = now_s() < S.retryAt || (S.at && now_s() - S.at <= EVERY); if (rest && !lib) return;
+  seenLib = lib_version(); if (rest) { ser_pick(&h); if (h == pickHash) return; } ser_ask(); }
 void cal_start(void) { started = 1; nextBuild = 0; ser_look(); }
 void cal_tick(void) {
   if (!started) return; dates_pump();

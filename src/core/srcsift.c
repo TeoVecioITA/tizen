@@ -39,7 +39,7 @@ void sift_judge(const Stream *l, int n, const char *type, const char *vid, unsig
   for (int i = 0; i < n; i++) { const Stream *x = &l[i]; if (!x->url[0]) continue; seen++; /* (a web page: as it is) */
     if (src_junk(x->name, x->title, x->filename, x->size, series)) { why[i] = SIFT_JUNK; continue; }
     char uf[300], t[1700]; src_url_file(x->url, uf, sizeof uf); snprintf(t, sizeof t, "%s\n%s\n%s", x->title, x->filename, uf);
-    if (season > 0) { int s1 = 0, e = src_episode_verdict_abs(t, season, episode, abs, &s1); if (e > 0) hit++; else if (e < 0) { why[i] = SIFT_EPISODE; miss++; if (!s1) all1 = 0; continue; } }
+    if (season > 0) { int s1 = 0, e = src_episode_verdict_abs(t, season, episode, abs, &s1); if (e > 0) hit++; else if (e < 0) { why[i] = SIFT_EPISODE; miss++; if (!s1) all1 = 0; continue; } else if (!e) { char t2[1700]; if (src_episode_dash(t, episode, abs, t2, sizeof t2)) { hit++; snprintf(t, sizeof t, "%s", t2); } } }
     /* another title: only when the source is in no other language than English (a release in Italian carries the
        Italian name, which is not always known here) */
     if (w.nname) { int v = src_title_verdict(t, &w); if (v > 0) named++; else if (v < 0 && !best_lang_foreign(x)) { why[i] = SIFT_TITLE; weak++; continue; } }
@@ -52,7 +52,7 @@ void sift_judge(const Stream *l, int n, const char *type, const char *vid, unsig
 
 int sift_shows(const Sift *s, const Stream *x, int why) {
   if (s->clean && why) return 0; if (!x->url[0]) return 1;
-  if (s->lang && !best_lang_named(x, sift_lang())) return 0;
+  if (s->lang && !best_lang_named(x, sift_lang()) && (strcmp(sift_lang(), "eng") || best_lang_foreign(x))) return 0; /* (a release in English hardly ever says so) */
   if (!s->res && !s->gb) return 1; char t[2048]; best_stream_info(x, t, sizeof t);
   if (s->res) { const char *r = best_res_of(t); if (strcmp(r ? r : "", s->res == 2160 ? "4K" : "1080p")) return 0; }
   if (s->gb) { double mb = best_size_mb(x); if (mb > s->gb * 1024.0) return 0; } /* (a size nobody says: shown) */

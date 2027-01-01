@@ -21,7 +21,7 @@ void limitcard_open(int m) { memset(&L.b, 0, sizeof L.b); sb_fmt_runtime(m, L.da
 static void close_(void) { if (!L.on) return; L.on = 0; if (app_overlay == &limitScreen) app_overlay = NULL; tween_to(&L.op, 0, 0.18f, EASE_CSS_EASE); }
 static void more(void) { kidstime_more(profiles_active(), time(NULL), KT_MORE); char n[8]; snprintf(n, sizeof n, "%d", KT_MORE); sound_play(SND_TOGGLE); toast(T1("{n} more minutes, for today", "n", n), 3000, NULL); }
 static void act(void) { int i = L.b.sel; close_(); if (!i) return; if (profiles_locked(PROF_MAIN)) whos_lock_then(PROF_MAIN, more); else toast(T("The main profile needs a lock first: without it anyone could add time"), 5000, NULL); }
-static int key(int k) { if (!L.on) { if (app_overlay == &limitScreen) app_overlay = NULL; return -1; } if (k == K_BACK || k == K_EXIT) { close_(); return 1; } if (k == K_OK) { act(); return 1; } if (!btnrow_key(&L.b, app_mirror_key(k))) nudge_start(&L.nudge, k); return 1; }
+static int key(int k) { if (!L.on) { if (app_overlay == &limitScreen) app_overlay = NULL; return -1; } if (k == K_BACK || k == K_EXIT) { close_(); return 1; } if (k == K_OK) { act(); return 1; } if (!btnrow_key(&L.b, k)) nudge_start(&L.nudge, k); return 1; }
 static void tick(float dt) { if (L.on && app_overlay != &limitScreen) close_(); tween_tick(&L.op, dt); btnrow_tick(&L.b, dt); nudge_tick(&L.nudge, dt); }
 static void on_btn(int i, int b) { (void)b; if (i != L.b.sel) { L.b.sel = i; tween_to(&L.b.r, (float)i, 0.2f, EASE_OUT); } }
 static void draw(void) {

@@ -494,7 +494,7 @@ static int read_block(cu8 *b, long n, long o, int trackNum, Block *out) {
   long long v[3] = { -1, 0, -1 };
   if (id == ID_BLOCKGROUP) { Ctx c = { b, n, NULL, NULL, v, 0, 0 }; each(b, n, d, end, block_dur_cb, &c); } else { v[0] = d; v[1] = sz; }
   long bl = (long)v[0], blN = (long)v[1]; if (bl < 0 || blN < 4) return 0;
-  long long tn; int tl = read_size(b, n, bl, &tn); if (!tl || tn != trackNum) return 0;
+  long long tn; int tl = read_size(b, n, bl, &tn); if (!tl || tn != trackNum || blN < tl + 3) return 0;
   int flags = b[bl + tl + 2]; out->len = end - o; out->dur = v[2];
   if (flags & 0x06) { out->payload = NULL; return 1; } /* laced subtitle blocks: not seen in practice */
   out->ts = (int16_t)((b[bl + tl] << 8) | b[bl + tl + 1]);
@@ -569,7 +569,8 @@ static void prune(MkvSession *s) {
     t->n = w; if (dropped && t->state == 2) t->state = 1;
   }
   if (s->hasScan || s->nscanned) { /* Clusters whose lines went must be read again when the playhead returns */
-    double klo = now - KEEP_BEHIND_S, khi = now + KEEP_AHEAD_S; int w = 0;
+    double klo = now - KEEP_BEHIND_S, khi = now + KEEP_AHEAD_S; int w = 0; TState *c = ts_of(s, s->sel);
+    if (c && c->scan && c->tr->kind == 3) { klo = now - PIC_BEHIND_S; khi = now + PIC_AHEAD_S - 15; } /* (pictures are kept nearer: a Cluster kept as read while its pictures went was never read again) */
     if (s->nscanned <= SCANNED_MAX) for (int i = 0; i < s->nscanned; i++) if (s->scanned[i].t >= klo && s->scanned[i].t <= khi) s->scanned[w++] = s->scanned[i];
     s->nscanned = w;
   }
@@ -1125,7 +1126,8 @@ int mkv_tracks(MkvSession *s, MkvTrack *out, int max) {
 }
 void mkv_select(MkvSession *s, int n) {
   if (!s) return; lock(s); s->wantN = n; TState *t = n >= 0 ? ts_by_n(s, n) : NULL; int was = s->sel; s->sel = t ? t->tr->num : -1;
-  if (was != s->sel && s->state == MKV_HARVESTING) { TState *o = ts_of(s, was); if (o && o->tr->kind == 3) prune(s); scan_flag(s); } /* (a picture track let go: its packets freed now, nothing more read for it) */
+  if (was != s->sel && s->state == MKV_HARVESTING) { TState *o = ts_of(s, was); if (o && o->tr->kind == 3) prune(s); scan_flag(s);
+    if (t && t->scan && t->tr->kind == 3) { s->nscanned = 0; let_go(s); reset_scan(s); } } /* (a picture track let go: its packets freed now, nothing more read for it; one chosen that the index doesn't list: what was read for another is read again for it) */
   pthread_cond_signal(&s->cv); unlock(s);
 }
 static void set_pos(MkvSession *s, double t, double buffered, int sent) {

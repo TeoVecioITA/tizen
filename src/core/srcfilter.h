@@ -9,6 +9,7 @@ int src_episode_loose(const char *path, int season, int episode); /* a pack's fi
    then name the 5th of season 3. *s1 (may be NULL): the text numbers its episodes in season 1 only */
 int src_episode_verdict_abs(const char *text, int season, int episode, int absEp, int *s1);
 int src_episode_loose_abs(const char *path, int season, int episode, int absEp);
+int src_episode_dash(const char *t, int episode, int absEp, char *out, size_t cap); /* "Title - 05 [1080p]" written as "Title S01E05 [1080p]": 1 when the text says the episode so */
 int src_is_video(const char *name);
 int src_is_harmful(const char *name); /* a program, a script, an archive, a shortcut */
 int src_junk(const char *name, const char *title, const char *filename, double size, int series);

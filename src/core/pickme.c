@@ -23,7 +23,7 @@ static struct { PickAsk a; int st, nsrc, flying, most, tries, cur, asked, again;
 static char seen[200][SB_ID]; static int nseen; /* proposed already (since the app started, the last 200) */
 static uint32_t rnd(void) { static uint32_t s; if (!s) { s = (uint32_t)time(NULL) * 2654435761u; if (!s) s = 1; } s ^= s << 13; s ^= s >> 17; s ^= s << 5; return s; }
 
-int pick_genres(const char **out, int max) { folds_refresh(); int n, k = 0; FoldSec *s = folds(&n); for (int i = 0; i < n; i++) if (s[i].kind == FS_GENRE) for (int j = 0; j < s[i].n && k < max; j++) out[k++] = s[i].f[j].name; return k; }
+int pick_genres(char (*out)[96], int max) { folds_refresh(); int n, k = 0; FoldSec *s = folds(&n); for (int i = 0; i < n; i++) if (s[i].kind == FS_GENRE) for (int j = 0; j < s[i].n && k < max; j++) snprintf(out[k++], 96, "%s", s[i].f[j].name); return k; } /* (copies: the folders are made again under an open card) */
 int pick_fits(int series, int run, int lim) { if (!lim) return 1; if (run <= 0) return 0; return run <= lim + 5 && (series || lim < 60 || run >= 40); } /* (five minutes over are the credits; a short is no film for an evening) */
 int pick_state(void) { return Q.st; }
 const Item *pick_item(int *m) { if (Q.st != PICK_FOUND) return NULL; if (m) *m = Q.c[Q.cur].run; return &Q.c[Q.cur].it; }

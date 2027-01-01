@@ -54,7 +54,7 @@ static void place(void) {
 static void h_load(const char *url, const char *mime, const char *titleId, void *ud) {
   (void)mime; (void)titleId; (void)ud; if (player_open()) return;
   fprintf(stderr, "[trailer] background %s\n", url);
-  B.unloadLater = 0; video_load(url); B.own = 1; B.live = 0; B.backing = 0; B.held = 0; B.resumes = 0;
+  B.unloadLater = 0; video_load(url); video_set_volume(0, 0); /* (before it starts: an instant of it was heard, even on Muted) */ B.own = 1; B.live = 0; B.backing = 0; B.held = 0; B.resumes = 0;
   B.quiet = 1; /* silent until it shows (set once the media is loaded) */
 }
 static void h_hide(int now, void *ud) {
@@ -143,7 +143,7 @@ void btr_tick(float dt) {
   trailer_tick();
   if (B.handed && player_open() && B.under && player_cover() >= 0.999f) { B.under = 0; tween_set(&B.cover, 1); tween_set(&B.zoom, 1); tween_set(&B.melt, 0); tween_set(&B.card, 0); } /* (the page has faded off it) */
   if (B.handed && !player_open()) { B.handed = 0; B.under = 0; B.live = 0; tween_set(&B.cover, 1); tween_set(&B.zoom, 1); tween_set(&B.melt, 0); tween_set(&B.card, 0); bgt_handed_end(0); } /* (it ended there, or something else was played after it) */
-  if (player_open() && (B.own || bgt_state() != BGT_OFF)) { B.own = 0; btr_release(); } /* the player has the decoder now */
+  if (player_open() && (B.own || bgt_state() != BGT_OFF)) { if (B.own && player_waiting()) video_set_volume(0, 250); /* (the best stream being chosen: the trailer went on sounding until the film came) */ B.own = 0; btr_release(); } /* the player has the decoder now */
   if (player_open() || (castHold && app_now() >= castHold)) castHold = 0; /* (the phone's play came, or never did) */
   const Item *f = NULL;
   if (app_is_board(SCR) && !topNav.active && screens[SCR] && screens[SCR]->focused) f = screens[SCR]->focused();

@@ -228,6 +228,19 @@ static int extras_kind(const Tk *r, int at, int n) {
   if (nums >= 2 && !other) return 0; /* "John Wick 1 4": the lot */
   return other || nums ? -1 : 1;
 }
+/* "Title - 05 [1080p]", "Title - 1085": an episode said by its number alone, as anime releases do. The number became a word
+   of the title, and the right release another title: written as S01E05 it is read as what it is */
+int src_episode_dash(const char *t, int ep, int absEp, char *o, size_t cap) {
+  size_t n = 0; int hit = 0;
+  for (const char *p = t; *p && n + 12 < cap;) { int v = 0, l = 0;
+    if (!strncmp(p, " - ", 3) && p[3] >= '0' && p[3] <= '9') { while (l < 4 && p[3 + l] >= '0' && p[3 + l] <= '9') v = v * 10 + p[3 + l++] - '0';
+      const char *q = p + 3 + l; if (*q == 'v' && q[1] >= '0' && q[1] <= '9') q += 2; /* ("05v2") */
+      if ((v == ep || (absEp > 0 && v == absEp)) && (!*q || strchr(" .[(_\n", *q))) { n += (size_t)snprintf(o + n, cap - n, " S01E%02d", v); p = q; hit = 1; continue; } }
+    o[n++] = *p++; }
+  o[n] = 0; return hit; }
+/* what follows the title is only which part of it this is ("It Chapter One", "Wicked Part I"), in the film's own year */
+static int part_only(const Tk *r, int at, int n) { static const char *const P[] = { "part", "chapter", "volume", "vol", "one", "two", "three", "four", "five", "i", "ii", "iii", "iv", "v" };
+  if (at) return 0; for (int i = n; i < r->n; i++) if (!word_in(r->w[i], P, sizeof P / sizeof *P) && !(all_dig(r->w[i]) && strlen(r->w[i]) == 1)) return 0; return r->n > n + 1; }
 enum { TV_NONE = 0, TV_YES = 1, TV_WEAK = -1, TV_STRONG = -2 };
 static int line_title(const char *s, const char *end, const SrcWant *w) {
   Tk r; int yr; if (!rel_title(s, end, &r, &yr)) return TV_NONE;
@@ -241,7 +254,7 @@ static int line_title(const char *s, const char *end, const SrcWant *w) {
       return TV_YES; }
     if (tk_acronym(w->name[i], &r)) return TV_YES;
     int at = tk_find(&r, &n);
-    if (at >= 0) { int k = extras_kind(&r, at, n.n); if (k > 0) return TV_YES; if (k < 0 && verdict > TV_WEAK) verdict = TV_WEAK; else if (!k) named = 1; continue; }
+    if (at >= 0) { int k = extras_kind(&r, at, n.n); if (k > 0) return TV_YES; if (k < 0 && !w->series && yr && w->year && abs(yr - w->year) <= 1 && part_only(&r, at, n.n)) return TV_YES; if (k < 0 && verdict > TV_WEAK) verdict = TV_WEAK; else if (!k) named = 1; continue; }
     at = tk_find(&n, &r);
     if (at >= 0) { /* fewer words than the title: its second half ("Andor" of "Star Wars: Andor"), or it without its owner ("Daredevil" of "Marvel's Daredevil") */
       const char *c = strstr(w->name[i], ": "); if (!c) c = strstr(w->name[i], " - "); if (c) { Tk b; tk_name(c + 2, &b); if (tk_eq(&r, &b)) return TV_YES; }

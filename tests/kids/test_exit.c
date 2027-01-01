@@ -16,6 +16,7 @@ int main(void) {
   ask("kid1", NULL, 1, "main"); ask("kid1", "luca", 1, "main"); ask("kid1", "kid1", 1, "main"); ask("kid1", "kid2", 1, "main"); ask("kid1", "anna", 1, "anna"); /* made, edited */
   ask("luca", "main", 0, "main"); ask("luca", "kid1", 0, NULL); ask("luca", "kid1", 1, NULL); ask("luca", NULL, 1, NULL); ask("main", "luca", 0, NULL); /* from an adult's: as before */
   R[0].lock = 0; ask("kid1", "main", 0, NULL); ask("kid1", "luca", 0, NULL); ask("kid1", NULL, 1, NULL); ask("kid1", "anna", 0, "anna"); R[0].lock = 1; /* main without a lock: nothing to ask */
+  R[3].lock = 1; ask("kid1", "kid1", 1, "main"); ask("kid1", "kid1", 0, "kid1"); ask("luca", "kid1", 1, "kid1"); R[3].lock = 0; /* a child with a code of their own: it opens no editor */
   /* the pad: main's code, for where one was going */
   me = "kid1"; W.mode = M_PICK; W.sel = 2; pick_ok(2); CHECK(W.mode == M_LOCK && !strcmp(W.lockId, "main") && !strcmp(W.lockTo, "luca") && W.lockFor == LP_CHOOSE && !W.lockNew, "%s for %s", W.lockId, W.lockTo);
   W.mode = M_PICK; pick_ok(5); CHECK(W.mode == M_LOCK && !strcmp(W.lockId, "main") && W.lockNew && W.lockFor == LP_EDIT, "a new one"); W.mode = M_PICK; pick_ok(1); CHECK(!strcmp(W.lockId, "anna") && !strcmp(W.lockTo, "anna") && !W.lockNew, "her own");

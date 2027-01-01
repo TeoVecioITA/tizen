@@ -45,4 +45,6 @@ int main(void) {
   cJSON_DeleteItemFromObject(LIB, "mal:9"); libV++; pass(4); CHECK(!find("mal:9") && find("mal:8"), "gone with it");
   /* many at once: a few asked at a time, each once */
   for (int i = 0; i < 100; i++) { char id[16]; snprintf(id, sizeof id, "mal:1%03d", i); save(id, "anime", "Many"); } most = 0; before = asked; pass(200); CHECK(most <= 3, "%d at once", most); CHECK(asked - before <= 2 * MAXOWN + 4, "%d asked", asked - before); before = asked; pass(20); CHECK(asked == before, "then quiet");
+  /* another person's Library, with nothing in it: nothing of the one before, and the next series asked about at once */
+  cJSON_Delete(LIB); LIB = cJSON_CreateObject(); libV++; pass(4); { const CalEnt *l; CHECK(cal_entries(&l) == 0, "left behind: %d", cal_entries(&l)); } save("tt1", "series", "One"); pass(3); CHECK(find("tt1") != NULL, "then theirs");
   printf("%d checks, %d failed\n", checks, fails); return fails != 0; }

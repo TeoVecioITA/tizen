@@ -10,9 +10,10 @@ int air_time(const char *s, double *at) {
   int n = sscanf(s, "%d-%d-%dT%d:%d:%d", &t.tm_year, &t.tm_mon, &t.tm_mday, &t.tm_hour, &t.tm_min, &t.tm_sec);
   if (n < 3 || t.tm_year < 1900 || t.tm_mon < 1 || t.tm_mon > 12 || t.tm_mday < 1 || t.tm_mday > 31) return AIR_NONE;
   t.tm_year -= 1900; t.tm_mon--; double r = (double)timegm(&t);
+  if (n < 5 || (!t.tm_hour && !t.tm_min && !t.tm_sec)) { *at = r; return AIR_DAY; } /* (a day: the one written, whatever zone follows it) */
   const char *c = strchr(s, 'T'), *z = c ? strpbrk(c, "+-") : NULL; int h = 0, m = 0; /* (a zone of its own, "+02:00") */
   if (z && sscanf(z + 1, "%2d:%2d", &h, &m) >= 1) r -= (*z == '-' ? -1 : 1) * (h * 3600.0 + m * 60.0);
-  *at = r; return n < 5 || (!t.tm_hour && !t.tm_min && !t.tm_sec) ? AIR_DAY : AIR_AT;
+  *at = r; return AIR_AT;
 }
 static struct tm day_of(double at, int kind) { time_t x = (time_t)at; struct tm t; if (kind == AIR_AT) localtime_r(&x, &t); else gmtime_r(&x, &t); return t; }
 static double noon(struct tm t) { struct tm n; memset(&n, 0, sizeof n); n.tm_year = t.tm_year; n.tm_mon = t.tm_mon; n.tm_mday = t.tm_mday; n.tm_hour = 12; return (double)timegm(&n); }

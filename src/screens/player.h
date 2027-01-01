@@ -15,6 +15,8 @@ void player_status(const char *text);
 void player_fail(const char *text);
 void player_close(void);
 int  player_waiting(void);
+unsigned player_session(void);          /* another number for each thing it opens for: what was asked for one before is not for this one */
+void player_drawn(const char *id, const char *vid); /* an episode drawn by lot: played next, the series' place and the marks of the others stay as they are until the player closes */
 /* "Play the best stream automatically": the title art and the wait line at once, Back cancels, the pick plays */
 void player_choose_best(const char *type, const char *id, const char *vid);
 void player_cast_best(const char *type, const char *id, const char *vid, double pos); /* a phone's playbest: the same choice, then from pos (0: from the start) */

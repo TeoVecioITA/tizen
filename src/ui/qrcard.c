@@ -141,7 +141,7 @@ void qrcard_show_tserver(void (*onClose)(void *ud), void *ud) {
 static struct { int saved, put; } bk;
 static int backup_main(void) { return !strcmp(profiles_active(), PROF_MAIN); }
 static int backup_check(void *ud) { (void)ud; char *in = httpd_backup_in(); if (in) { int n = 0, r = backup_take(in, backup_main(), &n); free(in); httpd_backup_said(r); if (r == BACKUP_OK) { bk.put = 1; return 1; } } return httpd_backup_saved() > bk.saved; }
-static void backup_closed(void *ud) { (void)ud; httpd_backup_offer(NULL, NULL); if (bk.put) { bk.put = 0; whos_person_refresh(); } } /* (language, colours and rows again, as after a switch of person) */
+static void backup_closed(void *ud) { (void)ud; httpd_backup_offer(NULL, NULL); if (bk.put) { bk.put = 0; extern void board_addons_changed(void); board_addons_changed(); profiles_reloaded(); } } /* (the library, its marks, language, colours and rows again, as after a switch of person) */
 void qrcard_show_backup(void) {
   const Profile *p = profiles_get(profiles_active()); time_t t = time(NULL); struct tm m; localtime_r(&t, &m); char day[12], file[64], url[600]; strftime(day, sizeof day, "%Y-%m-%d", &m); snprintf(file, sizeof file, "origin-stremio-%s.json", day);
   bk.put = 0; bk.saved = httpd_backup_saved(); httpd_url("/backup", url, sizeof url); httpd_backup_offer(backup_make(p ? p->name : "", day, backup_main()), file);

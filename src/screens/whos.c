@@ -7,6 +7,7 @@
 #include "screens/welcome.h"
 #include "core/profiles.h"
 #include "core/kids.h"
+#include "core/hidewatched.h"
 #include "core/app.h"
 #include "core/keys.h"
 #include "core/hit.h"
@@ -125,6 +126,7 @@ static void lock_open(const char *id, int forWhat) { W.lockAt = app_now(); W.lfx
    Kids profile, main's too for whatever would leave it (another profile that isn't Kids, any editor), when main has one:
    a child stays where they are. NULL nobody's */
 static const char *lock_of(const char *id, int forEdit) {
+  if (forEdit && kids_on() && profiles_locked(PROF_MAIN) && id && profiles_kids(id)) return PROF_MAIN; /* (their own code too: with it alone a child turned Kids off, or deleted the profile and was in main) */
   if (id && profiles_locked(id)) return id;
   return kids_on() && profiles_locked(PROF_MAIN) && (forEdit || !id || !profiles_kids(id)) ? PROF_MAIN : NULL; }
 static void lock_for(const char *id, int forEdit) { /* its pad, then id (NULL a new one) chosen or edited */
@@ -183,7 +185,7 @@ static void edit_text(const char *u) { if (!W.typing) return; size_t n = strlen(
 /* Delete fills over 1.4 s of a held OK (twice the other holds): a quick press, or two, never gets there */
 static float del_k(void) { float x = (float)((app_now() - W.delAt - 0.2) / 1.2); return x < 0 ? 0 : x > 1 ? 1 : x; }
 /* Kids on or off for the profile being edited; the one in use: Home and Discover made again with or without the filter */
-static void kids_set(int on) { if (!profiles_set_kids(W.edId, on)) return; orbs_push(&W.co, on ? ORB_DONE : ORB_OK, 0.8f); if (!strcmp(W.edId, profiles_active())) { extern void board_addons_changed(void); board_addons_changed(); } }
+static void kids_set(int on) { if (!profiles_set_kids(W.edId, on)) return; orbs_push(&W.co, on ? ORB_DONE : ORB_OK, 0.8f); if (!strcmp(W.edId, profiles_active())) whos_person_refresh(); }
 static void del_now(void) { char id[12]; snprintf(id, sizeof id, "%s", W.edId); W.edId[0] = 0; W.delArm = 0; if (profiles_delete(id)) fprintf(stderr, "[whos] deleted %s\n", id); W.sel = 0; edit_back(); orbs_push(&W.co, ORB_DONE, 1); }
 /* ---- the faces to choose from: tabs over the drawn ones (4 x 4), the characters (a row a title), the phone's link ---- */
 enum { FS_DRAWN, FS_FILM, FS_SERIES, FS_ANIME, FS_LINK, FS_N };
@@ -598,10 +600,15 @@ void whos_strip_open(void) { if (!profiles_on() || player_open()) return; S.n = 
 void whos_person_refresh(void) {
   const char *lang = getenv("SB_LANG") ? getenv("SB_LANG") : store_get("uiLang", "auto"), *want = strcmp(lang, "auto") ? lang : i18n_tv_lang();
   if (strcmp(want, i18n_lang())) { i18n_init(plat_asset_dir(), lang); text_set_rtl(i18n_rtl()); text_gc(); topNav.laidOut = 0; } /* (this person's language against the one on screen: read again only when they differ; it once compared with what the switch before had set, and a language changed in Settings meanwhile stuck to the next person) */
-  accent_apply(); app_refresh_boards();
-  { static unsigned sig; unsigned s = sb_addons_sig(); if (sig && s != sig) { extern void board_addons_changed(void); board_addons_changed(); fprintf(stderr, "[profiles] this profile's addons differ: Home and Discover made again\n"); } sig = s; } } /* (addons on and off are a person's) */
+  accent_apply();
+  /* what Home and Discover hold goes by the person: their addons, Kids, what they have watched. Another one, or one of
+     these changed: both made again, nothing of what the one before had loaded kept (their titles stayed on a Kids profile) */
+  static unsigned sig; static int had; unsigned s = sb_addons_sig(); for (const char *p = profiles_active(); *p; p++) s = (s ^ (unsigned char)*p) * 16777619u; s = (s ^ (unsigned)(kids_on() * 2 + hide_watched_on() + 1)) * 16777619u;
+  if (had && s == sig) { app_refresh_boards(); return; } had = 1; sig = s;
+  extern void board_addons_changed(void), board_refresh_current(void), folders_again(void); board_addons_changed(); app_person_pages(kids_on()); if (app_is_board(SCR)) board_refresh_current(); folders_again();
+  fprintf(stderr, "[profiles] another person's rows: Home and Discover made again\n"); }
 void whos_init(void) { profiles_on_switch(whos_person_refresh); }
-void profcarry_applied(void) { whos_person_refresh(); } /* (the account brought new preferences or profiles: the pages again, once) */
+void profcarry_applied(void) { lib_invalidate(); whos_person_refresh(); } /* (the account brought new preferences or profiles: the pages again, once) */
 /* a cast that ended with nobody chosen: the page, the caster's face in focus (one OK; a locked one stays locked) */
 /* a paired phone switched person (the phone asked for the code of a locked one already: the same key, so none here):
    the TV follows with the quick switch's motion from its clock, the chime and a word saying which phone; Who's

@@ -17,5 +17,7 @@ char *backup_make(const char *profile, const char *date, int main) {
 int backup_take(const char *text, int main, int *n) {
   if (n) *n = 0; cJSON *j = text ? cJSON_Parse(text) : NULL; if (!j) return text && strstr(text, "\"" APP "\"") ? BACKUP_BROKEN : BACKUP_OTHER; const cJSON *d = js_obj(j, "data"); if (strcmp(js_str(j, "app", ""), APP) || js_num(j, "v", 0) != 1 || !d) { cJSON_Delete(j); return BACKUP_OTHER; }
   char *t = cJSON_PrintUnformatted(d), h[24]; snprintf(h, sizeof h, "%016llx", t ? sum(t) : 0); if (t) cJSON_free(t); if (strcmp(h, js_str(j, "sum", ""))) { cJSON_Delete(j); return BACKUP_BROKEN; }
+  { const cJSON *o; char (*out)[96] = NULL; int no = 0; cJSON_ArrayForEach(o, store_tree(0)) if (o->string && strlen(o->string) < 96 && backup_key_ok(o->string, main) && !cJSON_GetObjectItemCaseSensitive(d, o->string)) { void *g = realloc(out, (size_t)(no + 1) * 96); if (!g) break; out = g; snprintf(out[no++], 96, "%s", o->string); }
+    for (int i = 0; i < no; i++) store_remove(out[i]); free(out); } /* (what was not there when the copy was made: a setting then at its default, a list made since) */
   int k = 0; const cJSON *e; cJSON_ArrayForEach(e, d) { if (!e->string || !backup_key_ok(e->string, main)) continue; if (cJSON_IsString(e)) store_set(e->string, e->valuestring); else if (cJSON_IsObject(e) || cJSON_IsArray(e)) store_set_node(e->string, cJSON_Duplicate(e, 1)); else continue; k++; }
   cJSON_Delete(j); if (n) *n = k; fprintf(stderr, "[backup] %d things put back\n", k); return BACKUP_OK; }

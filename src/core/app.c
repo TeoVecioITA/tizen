@@ -893,6 +893,7 @@ void app_go(Scr s, const void *params, int noStack) {
   text_gc();
   topnav_paint();
 }
+void app_person_pages(int kids) { if (!kids) return; nback = 0; if (SCR == SCR_DETAIL || SCR == SCR_SIM || SCR == SCR_FOLDER) { topNav.idx = NAV_HOME; app_go(SCR_HOME, NULL, 1); } }
 void app_back(void) {
   if (topNav.want >= 0) { topnav_flush(1); Scr cur = tabScr(SCR); for (int j = 0; j <= NAV_CAL; j++) if (chipScr(j) == cur) topNav.idx = j; topnav_paint(); return; } /* Back while the pill travels: it returns */
   if (app_overlay) { app_overlay->key(K_BACK); return; }
@@ -1142,7 +1143,7 @@ static void key_dispatch(int k, int repeat) {
   if (screens[SCR] && screens[SCR]->key) screens[SCR]->key(k);
 }
 void app_text(const char *utf8) { idle_touch(); if (app_overlay && app_overlay->text) app_overlay->text(utf8); else if (screens[SCR] && screens[SCR]->text) screens[SCR]->text(utf8); }
-void app_refresh_boards(void) { extern void board_invalidate(void); extern void board_refresh_quiet(void); board_invalidate(); if (app_is_board(SCR)) board_refresh_quiet(); } /* in place: no row replays its entrance */
+void app_refresh_boards(void) { extern void board_invalidate(void), board_refresh_quiet(void), board_rehide(void), folders_rehide(void); board_invalidate(); board_rehide(); folders_rehide(); if (app_is_board(SCR)) board_refresh_quiet(); } /* in place: no row replays its entrance */
 void app_init(void) {
   vig_tex(0); vig_tex(1); /* both shadings made at start: the first title page would make its own mid-zoom */
   topNav.want = -1; NOW = SDL_GetTicks() / 1000.0; lastIn = NOW; lastNav = NOW; bgMode = 0; tween_set(&toastA, 0);

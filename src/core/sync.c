@@ -45,10 +45,11 @@ void sync_init(void) {
   SDL_AddEventWatch(on_event, NULL);
 }
 static void on_notify(void) { board_invalidate(); if (!rebuildWanted) { rebuildWanted = 1; rebuildSince = app_now(); } } /* new episodes or what is coming changed: the rows again, in a pause */
+static void on_hidden(void) { extern void board_rehide(void), folders_rehide(void); board_rehide(); folders_rehide(); on_notify(); } /* series seen to the end found out: out of Discover and the open folder too */
 static void on_waited(const char *name) { toast(T1("{title}: now you can watch it", "title", name), 6000, NULL); }
 void sync_tick(void) {
   double now = app_now();
-  notify_tick(on_notify); if (libBoot && !player_open()) { since_tick(on_notify); hide_tick(now, on_notify); }
+  notify_tick(on_notify); if (libBoot && !player_open()) { since_tick(on_notify); hide_tick(now, on_hidden); }
   player_limit_tick(); if (libBoot && addonBoot) watchfor_tick((double)time(NULL), now - bootAt > 20 && app_idle() > 15 && !player_open(), on_notify, on_waited);
   if (!libBoot && now - bootAt >= 0.7) { libBoot = 1; sb_pull_library(on_lib, NULL); }
   if (!addonBoot && now - bootAt >= 0.9) { addonBoot = 1; sb_sync_addons(on_addons, NULL); }

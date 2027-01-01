@@ -37,7 +37,7 @@ static int key(int k) {
   if (!C.on) { if (app_overlay == &listScreen) app_overlay = NULL; return -1; } if (k == K_EXIT) { close_(); return 1; }
   if (C.stage == 2) { int r = osk_key(&C.k, k, C.name, 41); if (r == 2) { if (k == K_OK && C.name[0]) made(C.name); else if (k == K_BACK) stage(1); } return 1; }
   if (k == K_BACK) { if (C.stage == 1 && own_n()) stage(0); else close_(); return 1; } if (k == K_OK) { act(); return 1; }
-  int f0 = C.f, b0 = C.bin, m = app_mirror_key(k); if (k == K_DOWN && C.f + 1 < rows()) C.f++; else if (k == K_UP && C.f > 0) C.f--; else if (m == K_RIGHT && !C.stage && C.f < own_n() && li(C.f) != LISTS_ALL) C.bin = 1; else if (m == K_LEFT) C.bin = 0;
+  int f0 = C.f, b0 = C.bin, m = k; /* (right to left: the key comes mirrored already) */ if (k == K_DOWN && C.f + 1 < rows()) C.f++; else if (k == K_UP && C.f > 0) C.f--; else if (m == K_RIGHT && !C.stage && C.f < own_n() && li(C.f) != LISTS_ALL) C.bin = 1; else if (m == K_LEFT) C.bin = 0;
   if (C.f >= own_n() || C.stage || li(C.f) == LISTS_ALL) C.bin = 0; if (C.f != f0 || C.bin != b0) { C.sure = 0; sound_focus(); } else nudge_start(&C.nudge, k); return 1; }
 static void tick(float dt) { if (C.on && app_overlay != &listScreen) close_(); tween_tick(&C.op, dt); tween_to(&C.y, (float)C.f, 0.18f, EASE_OUT); tween_tick(&C.y, dt); nudge_tick(&C.nudge, dt); if (C.stage == 2) { osk_tick(&C.k, dt); char t[41]; if (C.on && phonetype_tick(&C.ph, t, sizeof t)) snprintf(C.name, sizeof C.name, "%s", t); } }
 static void on_row(int i, int b) { C.f = i; if (C.bin != b) C.sure = 0; C.bin = b; }

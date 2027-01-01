@@ -6,6 +6,7 @@
 #include "screens/search.h"
 #include "core/keys.h"
 #include "core/kids.h"
+#include "core/profiles.h"
 #include "core/i18n.h"
 #include "ui/gfx.h"
 #include "ui/text.h"
@@ -220,16 +221,20 @@ static void cat_go(void) {
 /* the QR for typing on the phone, and what arrives from it (asked only while Search is up) */
 static void phone_ask(void) { if (S.qrOk) { httpd_start(); return; } S.qrAt = app_now(); S.qrOk = httpd_url("", S.qrUrl, sizeof S.qrUrl); }
 static void phone_tick(void) {
-  double now = app_now();
+  double now = app_now(); static int under; if (app_overlay) under = 1; /* (a card over Search takes what the phone types: the name of a list became the search) */
   if (!S.qrOk && now - S.qrAt >= 2.5) phone_ask(); /* no network address yet: again in a moment */
   { static double keepAt; if (S.qrOk && now - keepAt > 20) { keepAt = now; char u[300]; if (httpd_url("", u, sizeof u) && strcmp(u, S.qrUrl)) snprintf(S.qrUrl, sizeof S.qrUrl, "%s", u); } } /* while the code shows: the server kept up, the code following the TV's address and port */
   if (!S.qrOk || now - S.typedAt < 2) return; S.typedAt = now;
   char t[2100]; int sq = httpd_typed(S.seqKnown ? S.seq : 0, t, sizeof t);
+  if (under) { under = app_overlay != NULL; S.seqKnown = 1; S.seq = sq; return; }
   if (!S.seqKnown) { S.seqKnown = 1; S.seq = sq; return; } /* what was typed before this visit stays out */
   if (sq > S.seq) { S.seq = sq; S.phone = 1; app_glow_kick(); if (is_link(t)) { link_set(t); return; } S.link[0] = 0; snprintf(S.q, sizeof S.q, "%.40s", t); S.livePending = 0; live(); }
 }
-static void enter(const void *p) { (void)p; S.zone = (S.zone == 2 && S.items.n) ? 2 : 0; timer_start(&S.in, 0.42f); if (!S.q[0]) recents(); results_draw_state(); S.typedAt = app_now() - 0.8; phone_ask(); }
+static void another_person(void);
+static void enter(const void *p) { (void)p; { static int hooked; if (!hooked) { hooked = 1; profiles_on_switch(another_person); } } S.zone = (S.zone == 2 && S.items.n) ? 2 : 0; timer_start(&S.in, 0.42f); if (!S.q[0]) recents(); results_draw_state(); S.typedAt = app_now() - 0.8; phone_ask(); }
 static void kbd_stop(void);
+/* another person in use: nothing of what the one before typed or found (on a Kids profile it could be opened) */
+static void another_person(void) { S.q[0] = S.link[0] = 0; S.livePending = S.catPending = 0; kidAt = 0; live(); S.ngh = 0; S.zone = 0; S.ri = S.si = 0; S.drawn = 0; }
 static void leave(void) { kbd_stop(); } /* Search keeps its query and results for when you come back (the system keyboard put away) */
 static int is_lnk(const Item *it) { return !strcmp(it->type, "link"); }
 static const Item *focused(void) { return S.zone == 2 && S.ri < S.items.n && !is_coll(&S.items.items[S.ri]) && !is_lnk(&S.items.items[S.ri]) ? &S.items.items[S.ri] : NULL; } /* (a collection: no title menu) */

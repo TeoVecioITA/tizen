@@ -10,5 +10,6 @@ void linecard_close(void);
 int  linecard_on(void);
 int  linecard_ptr(float x, float y, int down);             /* -1 / 1: its two sides pressed; 0 */
 void linecard_tick(float dt);
+float linecard_h(void);                /* how tall it was last drawn: the second language goes under it */
 void linecard_draw(void);
 #endif

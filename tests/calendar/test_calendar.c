@@ -29,7 +29,7 @@ static void show(const char *dir, const char *name) { char p[400]; snprintf(p, s
 int main(int argc, char **argv) {
   const char *dir = argc > 1 ? argv[1] : NULL; setenv("TZ", "Europe/Rome", 1); tzset(); double a, b;
   CHECK(air_time("", &a) == AIR_NONE && air_time(NULL, &a) == AIR_NONE && air_time("TBA", &a) == AIR_NONE && air_time("2026-13-01", &a) == AIR_NONE, "not dates");
-  CHECK(air_time("2026-12-04", &a) == AIR_DAY && air_time("2026-12-04T00:00:00.000Z", &b) == AIR_DAY && a == b && air_ymd(a, AIR_DAY) == 20261204, "a day");
+  CHECK(air_time("2026-12-04", &a) == AIR_DAY && air_time("2026-12-04T00:00:00.000Z", &b) == AIR_DAY && a == b && air_ymd(a, AIR_DAY) == 20261204, "a day"); CHECK(air_time("2026-12-04T00:00:00+09:00", &a) == AIR_DAY && air_ymd(a, AIR_DAY) == 20261204, "a day, whatever its zone: %d", air_ymd(a, AIR_DAY));
   CHECK(air_time("2026-12-04T23:30:00.000Z", &a) == AIR_AT && air_ymd(a, AIR_AT) == 20261205, "half past midnight here: the day after"); CHECK(air_time("2026-12-04T02:00:00+02:00", &a) == AIR_AT && air_time("2026-12-04T00:00:01Z", &b) && a == b - 1, "a zone of its own");
   say("2026-12-04T20:00:00.000Z", "2026-12-02T14:50:00Z", 0, "Tra 2 g 5 h"); say("2026-12-04T20:00:00.000Z", "2026-12-04T16:39:30Z", 0, "Tra 3 h 20 min"); say("2026-12-04T20:00:00.000Z", "2026-12-04T19:47:25Z", 1, "Tra 12 min 35 s");
   say("2026-12-04T20:00:00.000Z", "2026-12-04T19:59:55Z", 1, "Tra 0 min 05 s"); say("2026-12-04T20:00:00.000Z", "2026-12-04T19:59:55Z", 0, "Tra 1 min"); say("2026-12-04T20:00:00.000Z", "2026-12-04T20:00:00Z", 1, ""); say("2026-12-24T20:00:00.000Z", "2026-12-04T10:00:00Z", 1, "Tra 20 giorni");

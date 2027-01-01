@@ -34,7 +34,7 @@ static void flip(void) { if (!nseen()) { toast(T("No episode of this series is w
 static void act(void) { if (C.zone) { flip(); return; } if (C.b.sel) { roll(); return; } if (C.at < 0) return; char v[SB_VID]; snprintf(v, sizeof v, "%s", C.l[C.at].vid); void (*p)(const char *) = C.play; close_(); if (p) p(v); }
 static int key(int k) {
   if (!C.on) { if (app_overlay == &epScreen) app_overlay = NULL; return -1; } if (k == K_BACK || k == K_EXIT) { close_(); return 1; } if (k == K_OK) { act(); return 1; }
-  if (k == K_UP && !C.zone) { C.zone = 1; sound_focus(); } else if (k == K_DOWN && C.zone) { C.zone = 0; sound_focus(); } else if (C.zone || !btnrow_key(&C.b, app_mirror_key(k))) nudge_start(&C.nudge, k); return 1; }
+  if (k == K_UP && !C.zone) { C.zone = 1; sound_focus(); } else if (k == K_DOWN && C.zone) { C.zone = 0; sound_focus(); } else if (C.zone || !btnrow_key(&C.b, k)) nudge_start(&C.nudge, k); return 1; }
 static void tick(float dt) { if (C.on && app_overlay != &epScreen) close_(); tween_tick(&C.op, dt); tween_tick(&C.sw, dt); btnrow_tick(&C.b, dt); nudge_tick(&C.nudge, dt); }
 static void on_btn(int i, int b) { (void)b; C.zone = 0; if (i != C.b.sel) btnrow_ptr(&C.b, C.b.x[i] + 2, C.b.y + 2); }
 static void on_sw(int i, int b) { (void)i; (void)b; C.zone = 1; }

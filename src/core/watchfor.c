@@ -13,7 +13,7 @@ static cJSON *node(void) { cJSON *n = store_node(NODE); if (cJSON_IsObject(n)) r
 static cJSON *of(const char *id) { cJSON *n = store_node(NODE); return cJSON_IsObject(n) ? cJSON_GetObjectItemCaseSensitive(n, id) : NULL; }
 static void num(cJSON *o, const char *k, double v) { cJSON_DeleteItemFromObjectCaseSensitive(o, k); cJSON_AddNumberToObject(o, k, v); }
 int watchfor_has(const char *id) { return of(id) != NULL; }
-int watchfor_offer(const Item *it) { if (strcmp(it->type, "movie") || strncmp(it->id, "tt", 2)) return 0; if (watchfor_has(it->id)) return 1; int y = atoi(it->metaLine); time_t t = time(NULL); struct tm m; localtime_r(&t, &m); return (!y || y >= m.tm_year + 1899) && !lib_item_watched(it); }
+int watchfor_offer(const Item *it) { if (strcmp(it->type, "movie") || strncmp(it->id, "tt", 2)) return 0; if (watchfor_has(it->id)) return 1; int y = atoi(it->metaLine); if (!y) { cJSON *m = sb_meta_cached(it->type, it->id); char ln[160] = ""; if (!m) return 0; sb_meta_line(m, ln, sizeof ln); y = atoi(ln); } /* (a card with no year, the Library's: its page says it) */ time_t t = time(NULL); struct tm m; localtime_r(&t, &m); return (!y || y >= m.tm_year + 1899) && !lib_item_watched(it); }
 int watchfor_toggle(const Item *it) {
   cJSON *n = node(); if (!n || !it->id[0]) return -1; if (of(it->id)) { cJSON_DeleteItemFromObjectCaseSensitive(n, it->id); store_set_node(NODE, n); if (!strcmp(outId, it->id)) { tok++; out_ = 0; } return 0; }
   if (cJSON_GetArraySize(n) >= WATCHFOR_MAX) return -1; cJSON *o = cJSON_CreateObject(); const struct { const char *k, *v; } F[] = { { "name", it->name }, { "poster", it->poster }, { "bg", it->background }, { "logo", it->logo }, { "meta", it->metaLine } };

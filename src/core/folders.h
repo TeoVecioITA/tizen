@@ -13,6 +13,7 @@ typedef struct { char name[96], id[SB_ID], art[512], bg[512]; int shape, ai; uin
 enum { FS_COLL, FS_PLAT, FS_ANIME, FS_GENRE, FS_ADDON };
 typedef struct { int kind, ai, ci; char title[96]; Fold *f; int n, asked; } FoldSec; /* FS_COLL: its folders come with fold_fill (ai, ci: the catalog that lists them) */
 
+unsigned folds_gen(void);                       /* goes up each time they are made again: what was read before is gone */
 int  folds_refresh(void);                        /* made again when the addons, their catalogs or the language changed: 1 when so */
 FoldSec *folds(int *n);
 void fold_fill(FoldSec *s, const ItemList *l);   /* a collection's folders, as its catalog lists them */

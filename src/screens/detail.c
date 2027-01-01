@@ -122,7 +122,7 @@ static int select_episode(const char *vid, int focus) {
 }
 static int unreleased(const cJSON *v) {
   time_t now = time(NULL); const char *keys[2] = { "released", "firstAired" };
-  for (int i = 0; i < 2; i++) { const char *r = js_str(v, keys[i], NULL); if (r && strlen(r) >= 10) { struct tm tm; memset(&tm, 0, sizeof tm); if (sscanf(r, "%d-%d-%d", &tm.tm_year, &tm.tm_mon, &tm.tm_mday) == 3) { tm.tm_year -= 1900; tm.tm_mon -= 1; if (timegm(&tm) > now) return 1; } } }
+  for (int i = 0; i < 2; i++) { const char *r = js_str(v, keys[i], NULL); if (r && strlen(r) >= 10) { struct tm tm; memset(&tm, 0, sizeof tm); double at; if (air_time(r, &at) == AIR_AT) { if (at > (double)now) return 1; continue; } /* (it says the hour: out from then, not from the day's start) */ if (sscanf(r, "%d-%d-%d", &tm.tm_year, &tm.tm_mon, &tm.tm_mday) == 3) { tm.tm_year -= 1900; tm.tm_mon -= 1; if (timegm(&tm) > now) return 1; } } }
   const char *n = js_str(v, "name", ""); while (*n == ' ') n++; if (!strncasecmp(n, "TBA", 3) && (n[3] == 0 || n[3] == ' ')) return 1;
   return 0;
 }
@@ -139,10 +139,10 @@ static void queue_season(void) { D.epsStale = 1; D.sPending = 1; D.sT = app_now(
 static void flush_season(void) { if (D.sPending) { D.sPending = 0; build_eps(); } }
 
 /* ---- trailers: resolved first, then the player in trailer mode ---- */
-static struct { unsigned tok; char type[16], id[SB_ID]; int busy; } TR;
+static struct { unsigned tok, sess, ask; char type[16], id[SB_ID]; int busy; } TR; /* sess: the player's, as it opened for it; ask: which title's page is waited for */
 static void on_trailer(const Trailer *t, const char *err, void *ud) {
   (void)err; (void)ud; TR.busy = 0; TR.tok = 0;
-  if (!player_waiting()) return; /* Back while it was being found */
+  if (!player_waiting() || player_session() != TR.sess) return; /* Back while it was being found, and maybe a film started since */
   if (!t) { player_close(); toast(T("No trailer available"), 2600, NULL); return; }
   Stream s; memset(&s, 0, sizeof s); snprintf(s.url, sizeof s.url, "%s", t->url); snprintf(s.name, sizeof s.name, "%s", T(t->name[0] ? t->name : "Trailer"));
   if (t->alt[0]) player_fallback(t->alt); /* HLS first (IMDb's MP4s mark too few keyframes to seek), the MP4 when it fails */
@@ -150,12 +150,12 @@ static void on_trailer(const Trailer *t, const char *err, void *ud) {
   app_play(&s, "other", TR.id, TR.id, 0);
 }
 static void trailer_go(const cJSON *m) { TR.tok = trailer_find_meta(m, TR.id, 0, on_trailer, NULL); }
-static void on_trailer_meta(cJSON *m, void *ud) { if ((unsigned)(uintptr_t)ud != TR.tok + 1 || !TR.busy) return; trailer_go(m); }
+static void on_trailer_meta(cJSON *m, void *ud) { if ((unsigned)(uintptr_t)ud != TR.ask || TR.tok || !TR.busy || player_session() != TR.sess) return; trailer_go(m); }
 void detail_trailer(const char *type, const char *id, const char *name) {
   (void)name; if (TR.busy && TR.tok) trailer_cancel(TR.tok);
   snprintf(TR.type, sizeof TR.type, "%s", type); snprintf(TR.id, sizeof TR.id, "%s", id); TR.busy = 1; TR.tok = 0;
-  player_prepare("other", id, id, T("Trailer")); /* the title's art at once, the trailer found behind it */
-  cJSON *m = sb_meta_cached(type, id); if (m) trailer_go(m); else sb_meta(type, id, on_trailer_meta, (void *)(uintptr_t)1);
+  player_prepare("other", id, id, T("Trailer")); TR.sess = player_session(); TR.ask++; /* the title's art at once, the trailer found behind it */
+  cJSON *m = sb_meta_cached(type, id); if (m) trailer_go(m); else sb_meta(type, id, on_trailer_meta, (void *)(uintptr_t)TR.ask);
 }
 
 /* ---- the best stream for this TV (Play, and OK on an episode when the setting is on): chosen behind the player's art ---- */
@@ -214,16 +214,18 @@ static void mk_set(int j) { char im[32]; if (j < 0 || j >= NSEG) return; if (j =
 /* "Random episode" (screens/epcard.h): the aired ones, the specials left out */
 static int rand_n(void) { int n = 0; for (int s = 0; s < D.nseasons && n < 2; s++) if (D.seasons[s].n) for (int e = 0; e < D.seasons[s].neps && n < 2; e++) n += !unreleased(D.seasons[s].eps[e]); return n; }
 static void rand_play(const char *vid) { select_episode(vid, 0); if (best_on()) play_best_vid(vid); else detail_open_streams(vid); }
+static void rand_card_play(const char *vid) { rand_play(vid); player_drawn(ID(), vid); } /* (drawn by lot: the series stays where it was) */
 static void rand_open(void) {
   int m = 0, n = 0; for (int s = 0; s < D.nseasons; s++) m += D.seasons[s].neps; EpCand *l = m ? calloc((size_t)m, sizeof *l) : NULL; if (!l) return;
   for (int s = 0; s < D.nseasons; s++) if (D.seasons[s].n) for (int e = 0; e < D.seasons[s].neps; e++) { const cJSON *v = D.seasons[s].eps[e]; if (unreleased(v) || !js_str(v, "id", "")[0]) continue; EpCand *c = &l[n++];
     snprintf(c->vid, sizeof c->vid, "%s", js_str(v, "id", "")); snprintf(c->name, sizeof c->name, "%s", js_str(v, "name", js_str(v, "title", ""))); snprintf(c->plot, sizeof c->plot, "%s", js_str(v, "overview", js_str(v, "description", ""))); snprintf(c->still, sizeof c->still, "%s", js_str(v, "thumbnail", "")); c->s = D.seasons[s].n; c->e = (int)js_num(v, "episode", js_num(v, "number", 0)); c->watched = ep_known(v); }
-  if (!n) { free(l); return; } epcard_open(ID(), l, n, rand_play); }
+  if (!n) { free(l); return; } epcard_open(ID(), l, n, rand_card_play); }
 /* the series from its first episode, every mark kept (core/again.h); pressed again, back to where it was */
 static Item meta_item(void);
 static void again_press(void) {
   Item it = meta_item(); char vid[SB_VID] = ""; sound_play(SND_TOGGLE);
-  if (again_on(ID())) { lib_again_stop(ID()); toast(T("Back to where you were"), 2600, NULL); app_refresh_boards(); detail_refresh_watched(); return; }
+  if (again_on(ID())) { lib_again_stop(ID()); toast(T("Back to where you were"), 2600, NULL); app_refresh_boards(); detail_refresh_watched();
+    const cJSON *st = js_obj(lib_get(ID()), "state"); const char *v = js_num(st, "timeOffset", 0) > 0 ? js_str(st, "video_id", "") : first_unwatched(); snprintf(vid, sizeof vid, "%s", v ? v : ""); if (vid[0]) select_episode(vid, 0); return; } /* (the episode in view too: Play went on with the one watched again) */
   if (!lib_again_start(&it, js_arr(D.meta, "videos"), vid, sizeof vid)) return; toast(T("From the first episode. What you had watched stays marked"), 4000, NULL); app_refresh_boards(); detail_refresh_watched(); rand_play(vid); }
 static void make_btns(void) {
   char im[32]; int kinds[MAXBTN], n = 0;

@@ -22,6 +22,6 @@ void pick_stop(void);                  /* let go: what is on its way is ignored 
 void pick_tick(double now);
 int  pick_state(void);
 const Item *pick_item(int *minutes);   /* the one found (minutes 0: not told) */
-int  pick_genres(const char **out, int max); /* the genres that can be asked */
+int  pick_genres(char (*out)[96], int max); /* the genres that can be asked */
 int  pick_fits(int series, int runtime, int limit);
 #endif

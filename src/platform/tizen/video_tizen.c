@@ -104,6 +104,7 @@ static void on_prepared(void *u) { if (MINE(u)) evPrepared = 1; }
 static void on_completed(void *u) { if (MINE(u)) evCompleted = 1; }
 static void on_error(int code, void *u) { if (MINE(u)) evError = code ? code : -1; }
 static void on_buffering(int pct, void *u) { if (MINE(u)) evBuffering = pct; }
+static unsigned refusedId; /* the jump the player would not take (written by the worker) */
 static void on_seek(void *u) { unsigned id = (unsigned)(uintptr_t)u; __atomic_compare_exchange_n(&seekPending, &id, 0, 0, __ATOMIC_RELEASE, __ATOMIC_RELAXED); } /* (only the jump still awaited) */
 static void queue_seek(int ms) {
   static unsigned next; if (!++next) ++next;
@@ -192,7 +193,7 @@ static void *q_run(void *a) { (void)a; unsigned applied = 0; /* (the last jump h
           else { fprintf(stderr, "[video-tizen] the player would not start (0x%x, player %d)\n", (unsigned)r, s); startFailGen = c.i; } }
         else startedGen = (unsigned)c.i; break;
       case Q_PAUSE: if (P.pause) { r = TC("pause", P.pause(h)); if (r && refusedSaid++ < 12) fprintf(stderr, "[video-tizen] pause refused (0x%x): asked again once it settles\n", (unsigned)r); } break;
-      case Q_SEEK: applied = (unsigned)c.j; if (P.set_play_position) { r = TC("set_play_position", P.set_play_position(h, c.i, false, on_seek, (void *)(uintptr_t)applied)); if (r && refusedSaid++ < 12) fprintf(stderr, "[video-tizen] jump refused (0x%x)\n", (unsigned)r); } break;
+      case Q_SEEK: applied = (unsigned)c.j; if (P.set_play_position) { r = TC("set_play_position", P.set_play_position(h, c.i, false, on_seek, (void *)(uintptr_t)applied)); if (r) { __atomic_store_n(&refusedId, applied, __ATOMIC_RELEASE); if (refusedSaid++ < 12) fprintf(stderr, "[video-tizen] jump refused (0x%x): asked again\n", (unsigned)r); } } break;
       case Q_VOL: if (P.set_volume) TC("set_volume", P.set_volume(h, c.i / 100.0f, c.i / 100.0f)); break;
       case Q_RATE: { int r2 = P.set_playback_rate ? TC("set_playback_rate", P.set_playback_rate(h, c.i / 100.0f)) : -1;
         if (r2) { rateWant = 100; rateSent = 100; rateRefused = 1; fprintf(stderr, "[video-tizen] speed %.2fx refused (%d): 1x again\n", c.i / 100.0, r2); } else fprintf(stderr, "[video-tizen] speed %.2fx\n", c.i / 100.0); break; }
@@ -385,6 +386,9 @@ void video_pump(void) {
       posAt = now_s(); } }
   if (startWait && startedGen == curGen) { startWait = 0; if (st == VID_LOADING) st = VID_PLAYING; }
   if (seeking && !__atomic_load_n(&seekPending, __ATOMIC_ACQUIRE)) { seeking = 0; posAt = now_s(); seekGuardUntil = posAt + 0.6; fprintf(stderr, "[video-tizen] seek done\n"); }
+  { static double to = -1; static int tries; /* refused (one still under way): asked again every 0.3 s, a dozen times; then the film stays where it is, and says so */
+    if (!seeking) to = -1; else if (__atomic_load_n(&refusedId, __ATOMIC_ACQUIRE) == seekId && now_s() - seekAt > 0.3) {
+      if (to != seekTo) { to = seekTo; tries = 0; } if (++tries <= 12) queue_seek((int)(seekTo * 1000 + 0.5)); else { to = -1; seeking = 0; seekGuardUntil = 0; fprintf(stderr, "[video-tizen] the jump was never taken: left where it is\n"); } } }
   if (evCompleted) { evCompleted = 0; st = VID_ENDED; return; }
   int b = evBuffering; static int lastB = -2; if (b != lastB && (b < 0 || b % 25 == 0 || b >= 100)) { fprintf(stderr, "[video-tizen] buffering %d%%\n", b); } lastB = b;
   int ps = -1, pms = 0; double pat = 0, pfrom = 0; { pthread_mutex_lock(&pmu); if (pub.gen == curGen && pub.seekId == seekId) { pfrom = pub.from; ps = pub.pstate; pms = pub.posMs; pat = pub.at; } pthread_mutex_unlock(&pmu); }

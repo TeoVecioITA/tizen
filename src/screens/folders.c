@@ -80,7 +80,7 @@ static void on_coll(ItemList *l, int cached, void *ud) { (void)cached; uintptr_t
   if ((u >> 6) != (W.gen & 0xffffff) || i >= W.ns) { itemlist_free(l); return; }
   if (l->n || W.s[i].asked < 2) { int first = !W.s[i].n; fold_fill(&W.s[i], l); if (first) timer_start(&W.fade, 0.3f); } W.s[i].asked = 2; itemlist_free(l); wall_layout(); if (W.still) W.sec = W.idx = -1; wall_settle(); } /* (nobody has moved yet: the first tile, now that it is here) */
 static void wall_make(void) {
-  if (!folds_refresh() && W.up) return; W.up = 1; P.on = P.off = -1; W.still = 1; W.gen++; W.flying = 0; W.s = folds(&W.ns); if (W.ns > 64) W.ns = 64; int n = 0;
+  static unsigned fg; folds_refresh(); if (fg == folds_gen() && W.up) return; fg = folds_gen(); /* (made again by whoever asked first: Pick for me, and the wall went on with what was freed) */ W.up = 1; P.on = P.off = -1; W.still = 1; W.gen++; W.flying = 0; W.s = folds(&W.ns); if (W.ns > 64) W.ns = 64; int n = 0;
   for (int i = 0; i < W.ns; i++) { W.base[i] = W.s[i].kind == FS_COLL ? -1 : n; if (W.s[i].kind != FS_COLL) n += W.s[i].n; }
   free(W.cov); W.cov = calloc((size_t)(n ? n : 1), sizeof *W.cov); W.ncov = W.cov ? n : 0; wall_layout(); wall_settle();
   for (int i = 0; i < W.ns; i++) if (W.s[i].kind == FS_COLL && !W.s[i].asked) { static CatalogDef d; W.s[i].asked = 1; void *ud = (void *)(uintptr_t)(((uintptr_t)(W.gen & 0xffffff) << 6) | (uintptr_t)i);
@@ -147,12 +147,13 @@ Screen foldScreen = { wall_enter, NULL, wall_key, wall_tick, wall_draw, NULL, NU
 #define FGAP 24.0f
 #define FROW 40.0f /* between a row's foot and the next title */
 #define DEEP 8
-typedef struct { int subs, shape, asked, had, more, paging, skipAt, skipAlt, col; double pageAt; ItemList items; Tween off; char title[200]; } FRow;
+typedef struct { int subs, shape, asked, had, more, paging, skipAt, skipAlt, col, dry; /* dry: pages in a row with nothing to show (watched, not for children) */ double pageAt; ItemList items; Tween off; char title[200]; } FRow;
 static struct { Fold f; Fold *sub; int nsub; FRow *row; int nrow, r, loading, flying, depth; unsigned gen; double t0; Tween sy; Timer1 fade; Nudge nudge; struct { Fold f; int r, col; } back[DEEP]; int wantR, wantCol; char bgu[512]; } F; /* bgu: the backdrop asked for the title in focus */
 
 static void fd_clear(void) { for (int i = 0; i < F.nrow; i++) itemlist_clear(&F.row[i].items); free(F.row); F.row = NULL; F.nrow = 0; folds_free(F.sub, F.nsub); F.sub = NULL; F.nsub = 0; F.gen++; F.flying = 0; F.r = 0; tween_set(&F.sy, 0); }
 static int fd_grid(void) { return F.nrow == 1 && !F.row[0].subs; }
 static int fd_n(const FRow *r) { return r->subs ? F.nsub : r->items.n; }
+static void fd_show(void);
 static int fd_shown(const FRow *r) { return r->subs || !r->had || r->items.n; }
 static void fd_size(const FRow *r, float *w, float *h) { if (r->subs) *w = r->shape == 1 ? 320 : 210; else if (fd_grid()) *w = r->shape == 1 ? (VW - 3 * FGAP) / 4 : (VW - 6 * FGAP) / 7; else *w = r->shape == 1 ? 352 : 220; *h = shape_h(r->shape, *w); }
 static int fd_cols(void) { return F.row[0].shape == 1 ? 4 : 7; }
@@ -191,15 +192,21 @@ static void on_frow(ItemList *l, int cached, void *ud) { (void)cached; FRow *r =
   itemlist_clear(&r->items); r->items = *l; free(l); int got = r->items.n; r->skipAt = got; r->skipAlt = r->items.total > got ? r->items.total : 0; r->had = 1; hide_row(&r->items); r->more = got > 0;
   int k[3] = { 0 }; for (int i = 0; i < r->items.n; i++) k[r->items.items[i].shape == 1 ? 1 : r->items.items[i].shape == 2 ? 2 : 0]++; r->shape = k[1] > k[0] && k[1] >= k[2] ? 1 : k[2] > k[0] ? 2 : 0; if (r->col >= r->items.n) r->col = 0; }
 static void on_fpage(ItemList *l, int more, void *ud) { FRow *r = fd_of(ud); if (!r || !r->paging) { itemlist_free(l); return; } r->paging = 0; if (!l) { r->pageAt = app_now() + 10; return; }
-  int got = l->n, add = 0; hide_row(l); Item *g = realloc(r->items.items, (size_t)(r->items.n + l->n + 1) * sizeof *g);
+  int got = l->n, add = 0, cut = hide_row(l); Item *g = realloc(r->items.items, (size_t)(r->items.n + l->n + 1) * sizeof *g);
   if (g) { r->items.items = g; for (int i = 0; i < l->n; i++) { int dup = !l->items[i].id[0]; for (int q = 0; q < r->items.n && !dup; q++) dup = !strcmp(g[q].id, l->items[i].id); if (!dup) g[r->items.n++] = l->items[i], add++; } }
-  if (!add && got && r->skipAlt > r->skipAt) { r->skipAt = r->skipAlt; r->skipAlt = 0; r->pageAt = 0; itemlist_free(l); return; } /* (an addon that pages by its own size: from its page's end, next) */
-  r->skipAlt = 0; r->skipAt += l->total > got ? l->total : got; if (!got || !add || more == 0 || r->items.n >= 600) r->more = 0; itemlist_free(l); }
+  if (add) r->dry = 0; if (!add && !cut && got && r->skipAlt > r->skipAt) { r->skipAt = r->skipAlt; r->skipAlt = 0; r->pageAt = 0; itemlist_free(l); return; } /* (an addon that pages by its own size: from its page's end, next) */
+  r->skipAlt = 0; r->skipAt += l->total > got ? l->total : got; if (!got || (!add && (!cut || ++r->dry > 5)) || more == 0 || r->items.n >= 600) r->more = 0; itemlist_free(l); }
 static void fd_pump(void) { static CatalogDef d; int s = F.nsub > 0;
   for (int i = F.r > 0 ? F.r - 1 : 0, seen = 0; i < F.nrow && seen < 4 && F.flying < 3; i++) { FRow *r = &F.row[i]; if (r->subs || !fd_shown(r)) continue; seen++; if (r->asked) continue; const FoldSrc *q = &F.f.src[i - s]; r->asked = 1;
     if (!sb_disc_def_at(q->ai, q->ci, q->genre, &d)) { r->had = 1; continue; } F.flying++; sb_catalog(&d, on_frow, fd_tok(i)); }
+  for (int i = s; i < F.nrow; i++) { FRow *r = &F.row[i]; if (r->subs || !r->had || r->items.n || !r->more || r->paging || app_now() < r->pageAt) continue; const FoldSrc *q = &F.f.src[i - s]; /* (a first page with nothing to show: its next ones) */
+    if (!sb_disc_def_at(q->ai, q->ci, q->genre, &d) || !d.skip) r->more = 0; else { r->paging = 1; sb_catalog_page(&d, r->skipAt, on_fpage, fd_tok(i)); } break; }
   if (F.r < F.nrow) { FRow *r = &F.row[F.r]; if (!r->subs && r->had && r->more && !r->paging && r->items.n - r->col <= (fd_grid() ? 3 * fd_cols() : 8) && app_now() >= r->pageAt) { const FoldSrc *q = &F.f.src[F.r - s];
       if (!sb_disc_def_at(q->ai, q->ci, q->genre, &d) || !d.skip) r->more = 0; else { r->paging = 1; sb_catalog_page(&d, r->skipAt, on_fpage, fd_tok(F.r)); } } } }
+/* another person in use: the folder open, or the wall, with their titles */
+void folders_again(void) { W.up = 0; if (SCR == SCR_FOLD) wall_make(); else if (SCR == SCR_FOLDER) { fd_clear(); F.wantR = F.wantCol = 0; fd_show(); } }
+/* a title watched, or "Not for me": out of the open folder's rows */
+void folders_rehide(void) { for (int i = 0; i < F.nrow; i++) { FRow *r = &F.row[i]; if (r->subs || !r->had || !hide_row(&r->items)) continue; if (r->col >= r->items.n) r->col = r->items.n ? r->items.n - 1 : 0; } }
 static const Item *fd_focused(void) { if (F.r >= F.nrow) return NULL; const FRow *r = &F.row[F.r]; return !r->subs && r->col < r->items.n ? &r->items.items[r->col] : NULL; }
 /* The backdrop follows the highlight: asked for once it has rested (nothing is fetched while it runs along a row), shown
    0.4 s after the last move, Home's own pace. Once for each address: one that fails is not asked again every frame. A

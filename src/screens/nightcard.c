@@ -20,20 +20,20 @@ static struct { int on, f, bin, held, changed; Tween op, y; Nudge nudge; } C; /*
 static int rows(void) { return tonight_n() + 1; }
 static void close_(void) { if (!C.on) return; C.on = 0; if (app_overlay == &nightScreen) app_overlay = NULL; tween_to(&C.op, 0, 0.18f, EASE_CSS_EASE); if (C.changed) app_refresh_boards(); }
 void nightcard_open(const Item *it) {
-  int full = 0; if (it) { int n = tonight_n(); full = tonight_add(it) < 0 && n >= TONIGHT_MAX; C.changed = tonight_n() != n; } else C.changed = 0;
-  if (!tonight_n()) { toast(T("Nothing left to watch of it"), 2600, NULL); return; } if (full) toast(T("There is no more room tonight"), 2600, NULL);
+  int full = 0, none = 0; if (it) { int n = tonight_n(), r = tonight_add(it); full = r < 0 && n >= TONIGHT_MAX; none = r < 0 && !full; C.changed = tonight_n() != n; } else C.changed = 0;
+  if (!tonight_n()) { toast(T("Nothing left to watch of it"), 2600, NULL); return; } if (full) toast(T("There is no more room tonight"), 2600, NULL); else if (none) toast(T("Nothing left to watch of it"), 2600, NULL);
   C.on = 1; C.bin = C.held = 0; C.f = rows() - 1; app_overlay = &nightScreen; tween_set(&C.y, (float)C.f); tween_set(&C.op, 0); tween_to(&C.op, 1, 0.25f, EASE_CSS_EASE); }
 static void act(void) {
   int n = tonight_n(); if (C.f >= n) { NightItem x; if (!tonight_at(0, &x) || !x.vid[0]) { nudge_start(&C.nudge, K_RIGHT); return; } C.changed = 1; close_(); player_night(&x); return; }
   sound_play(SND_TOGGLE); if (C.bin) { tonight_remove(C.f); C.changed = 1; C.bin = 0; if (!tonight_n()) close_(); return; } C.held = !C.held; }
 static int key(int k) {
-  if (!C.on) { if (app_overlay == &nightScreen) app_overlay = NULL; return -1; } int n = tonight_n(), f0 = C.f, b0 = C.bin, m = app_mirror_key(k);
+  if (!C.on) { if (app_overlay == &nightScreen) app_overlay = NULL; return -1; } int n = tonight_n(), f0 = C.f, b0 = C.bin, m = k; /* (right to left: the key comes mirrored already) */
   if (k == K_EXIT || k == K_BACK) { if (C.held) C.held = 0; else close_(); return 1; } if (k == K_OK) { act(); return 1; } if (k == K_PLAY || k == K_PLAYPAUSE) { C.f = n; C.held = C.bin = 0; act(); return 1; }
   if (C.held) { int to = C.f + (k == K_DOWN ? 1 : k == K_UP ? -1 : 0); if (to != C.f && to >= 0 && to < n) { tonight_move(C.f, to); C.f = to; C.changed = 1; sound_focus(); } else nudge_start(&C.nudge, k); return 1; }
   if (k == K_DOWN && C.f + 1 < rows()) C.f++; else if (k == K_UP && C.f > 0) C.f--; else if (m == K_RIGHT && C.f < n) C.bin = 1; else if (m == K_LEFT) C.bin = 0; if (C.f >= n) C.bin = 0;
   if (C.f != f0 || C.bin != b0) sound_focus(); else nudge_start(&C.nudge, k); return 1; }
 static void tick(float dt) {
-  if (C.on && app_overlay != &nightScreen) close_(); if (C.on) { int n = tonight_n(); if (tonight_tick(app_now())) { C.changed = 1; if (!tonight_n()) { close_(); toast(T("Nothing left to watch of it"), 2600, NULL); } else if (tonight_n() < n) { C.f = rows() - 1; C.held = C.bin = 0; } } }
+  if (C.on && app_overlay != &nightScreen) close_(); if (C.on) { int n = tonight_n(); if (tonight_tick(app_now())) { C.changed = 1; if (!tonight_n()) { close_(); toast(T("Nothing left to watch of it"), 2600, NULL); } else if (tonight_n() < n) { C.f = rows() - 1; C.held = C.bin = 0; toast(T("Nothing left to watch of it"), 2600, NULL); } } }
   tween_tick(&C.op, dt); tween_to(&C.y, (float)C.f, 0.18f, EASE_OUT); tween_tick(&C.y, dt); nudge_tick(&C.nudge, dt); }
 static void on_row(int i, int b) { if (C.held) return; C.f = i; C.bin = b; }
 static void on_act(int i, int b) { on_row(i, b); act(); }
