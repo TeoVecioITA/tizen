@@ -1,0 +1,36 @@
+[calendar] asking cine about 1 series
+[calendar] 1 episodes in the window
+[calendar] asking cine about 2 series
+[calendar] 2 episodes in the window
+[calendar] asking cine about 2 series
+[calendar] 2 episodes in the window
+[calendar] asking cine about 2 series
+[calendar] 2 episodes in the window
+[calendar] asking cine about 2 series
+[calendar] 2 episodes in the window
+[calendar] asking cine about 2 series
+[calendar] 2 episodes in the window
+[calendar] asking cine about 2 series
+[calendar] 2 episodes in the window
+[calendar] asking cine about 1 series
+[calendar] 1 episodes in the window
+17 checks, 0 failed
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:130:69: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:132:41: runtime error: left shift of 170 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:134:181: runtime error: left shift of 220 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:139:70: runtime error: left shift of 190 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:110:35: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:110:114: runtime error: left shift of 170 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:145:137: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:154:70: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:122:49: runtime error: left shift of 150 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:124:35: runtime error: left shift of 215 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:162:41: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:179:42: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:180:46: runtime error: left shift of 190 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:177:276: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:146:59: runtime error: left shift of 160 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:152:265: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:185:227: runtime error: left shift of 150 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/cal.c:167:163: runtime error: left shift of 160 by 24 places cannot be represented in type 'int'
+16915 checks, 0 failed
