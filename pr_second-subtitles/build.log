@@ -1,0 +1,22 @@
+== crash reports: off (no CRASH_URL)
+== account entries: off (no secret)
+== Compiling Stremio Origin native C sources...
+/home/runner/work/tizen/tizen/app/src/core/traktwatch.c:2:9: warning: '_DEFAULT_SOURCE' macro redefined [-Wmacro-redefined]
+    2 | #define _DEFAULT_SOURCE /* (timegm) */
+      |         ^
+/home/runner/kit/zig/lib/libc/include/generic-glibc/features.h:261:10: note: previous definition is here
+  261 | # define _DEFAULT_SOURCE        1
+      |          ^
+1 warning generated.
+/home/runner/work/tizen/tizen/app/src/ui/asssubs.c:299:152: warning: misleading indentation; statement is not part of the previous 'if' [-Wmisleading-indentation]
+  299 |     float kx = 1920.0f / shown.fw, ky = 1080.0f / shown.fh; b[n][0] = p->x * kx; b[n][1] = p->y * ky; b[n][2] = p->w * kx; b[n][3] = p->h * ky; n++; } return n; }
+      |                                                                                                                                                        ^
+/home/runner/work/tizen/tizen/app/src/ui/asssubs.c:298:56: note: previous statement is here
+  298 | int asssubs_boxes(float (*b)[4], int max) { int n = 0; if (cur && shown.fw > 0) for (int i = 0; i < shown.n && n < max; i++) { const Piece *p = &shown.p[i]; if ((p->color & 0xff) == 0xff) continue; /* (clear) */
+      |                                                        ^
+1 warning generated.
+== Linking libstremioorigin.so...
+== Checking ELF compliance for Tizen 4/5...
+== Built successfully: /home/runner/work/tizen/tizen/app/build/tizen/libstremioorigin.so
+-rwxr-xr-x 1 runner runner 34M Jan  1 21:43 /home/runner/work/tizen/tizen/app/build/tizen/libstremioorigin.so
+build/tizen/libstremioorigin.so: needs libGLESv2.so.2, libm.so.6, libc.so.6, libpthread.so.0, libdl.so.2; newest C library symbol GLIBC_2.17

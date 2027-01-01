@@ -1,0 +1,2 @@
+/home/runner/work/tizen/tizen/app/src/core/traktwatch.c:2:9: warning: '_DEFAULT_SOURCE' macro redefined [-Wmacro-redefined]
+/home/runner/work/tizen/tizen/app/src/ui/asssubs.c:299:152: warning: misleading indentation; statement is not part of the previous 'if' [-Wmisleading-indentation]
