@@ -14,7 +14,7 @@
 - `third_party/licenses/README.txt`: where the outlines come from.
 
 **Worth knowing**
-- Built on `pr/discover-folders`: only the last commit is new here.
+- Built on https://github.com/stremio-origin/tizen/pull/55: only the last commit is new here.
 - **The services' names and logos belong to their owners.** They are trademarks, and some may also be protected by copyright. Here they are shown only to tell one folder from another. There is no agreement with these companies, so some care is needed, and this is for you to decide. This is a general indication, not legal advice.
 - Precautions suggested: keep each logo on its own service's folder, never in the app's name, icon or promotion; show it still and unaltered; do not suggest that the films come from that service; check each company's own rules; add a line to the README saying that the names and logos belong to their owners, and that the app is not affiliated with them or endorsed by them (not in this branch).
 - "Animated logo" is the delicate choice, because it recalls the services' own opening animations: better left out of the official app.
