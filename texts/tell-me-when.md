@@ -29,6 +29,6 @@ A new film is often only a cinema recording for weeks. Instead of looking again 
 
 `tests/watchfor` holds which films are offered, which sources count, how often they are asked for, and that the message comes once. `tests/homeslots` now expects the new row. The tests run on GitHub Actions in the fork, where each branch is also built with `tools/build-tizen-tpk.sh`. Checked only by tests: not tried on a TV.
 
-New texts are translated into Italian, German, Spanish, French and Portuguese (PT, BR); only Italian read by a native speaker.
+New texts are translated into Italian, German, Spanish, French and Portuguese (PT, BR); no native speaker has reviewed them yet.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

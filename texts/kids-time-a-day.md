@@ -1,6 +1,6 @@
 # Kids profiles: a time of films and series a day
 
-Built on `pr/kids-profiles`: only the last commit is new here.
+Built on https://github.com/stremio-origin/tizen/pull/48: only the last commit is new here.
 
 **Why**: a parent can say how long a child may watch in a day, without having to stand by the TV.
 

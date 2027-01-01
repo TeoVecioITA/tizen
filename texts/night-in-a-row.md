@@ -33,6 +33,6 @@ Planning an evening ("first this episode, then that film") means going back to t
 
 `tests/tonight` holds the list (order, hours, what follows what, series and their episodes) and the card with the remote, in all languages and right to left. The player's part has no test. `tests/homeslots` now expects the new row. The tests run on GitHub Actions in the fork, where each branch is also built with `tools/build-tizen-tpk.sh`. Checked only by tests: not tried on a TV.
 
-New texts are translated into Italian, German, Spanish, French and Portuguese (PT, BR); only Italian read by a native speaker.
+New texts are translated into Italian, German, Spanish, French and Portuguese (PT, BR); no native speaker has reviewed them yet.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -30,6 +30,6 @@ Today, to watch a series again one has to unmark it, or the page keeps saying th
 
 `tests/again` holds starting, marking, stopping and ending, by hand and from the player's side, on the library's own code taken from `stremio.c`. The button and the player have no test. The tests run on GitHub Actions in the fork, where each branch is also built with `tools/build-tizen-tpk.sh`. Checked only by tests: not tried on a TV.
 
-New texts are translated into Italian, German, Spanish, French and Portuguese (PT, BR); only Italian read by a native speaker.
+New texts are translated into Italian, German, Spanish, French and Portuguese (PT, BR); no native speaker has reviewed them yet.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
