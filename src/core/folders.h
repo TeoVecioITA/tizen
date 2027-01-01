@@ -9,7 +9,7 @@
 #include "cJSON.h"
 
 typedef struct { int ai, ci; char genre[48], name[96], type[16]; } FoldSrc; /* a catalog: the addon's place, the catalog's in it */
-typedef struct { char name[96], id[SB_ID], art[512], bg[512]; int shape, ai; uint32_t tint; FoldSrc *src; int n; } Fold; /* id: an addon's own folder, its contents asked for with fold_meta; else src */
+typedef struct { char name[96], id[SB_ID], art[512], bg[512]; int shape, ai; uint32_t tint; const char *plat; FoldSrc *src; int n; } Fold; /* plat: the streaming service it is, by its name in folders.c, or NULL */ /* id: an addon's own folder, its contents asked for with fold_meta; else src */
 enum { FS_COLL, FS_PLAT, FS_ANIME, FS_GENRE, FS_ADDON };
 typedef struct { int kind, ai, ci; char title[96]; Fold *f; int n, asked; } FoldSec; /* FS_COLL: its folders come with fold_fill (ai, ci: the catalog that lists them) */
 

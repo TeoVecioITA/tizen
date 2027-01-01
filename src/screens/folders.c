@@ -14,6 +14,7 @@
 #include "ui/gfx.h"
 #include "ui/glass.h"
 #include "ui/img.h"
+#include "ui/platlogo.h"
 #include "ui/text.h"
 #include "ui/widgets.h"
 #include <math.h>
@@ -37,7 +38,7 @@ static void tile_draw(const Fold *f, const char *cover, float x, float y, float 
   GLuint t = *art && !img_shaped_failed(art, (int)w, (int)h, r, 1) ? img_get_shaped(art, (int)w, (int)h, r, 1) : 0;
   if (t && f->art[0]) ph_picture(t, x, y, w, h, r, WHITE_A(255));
   else if (t) { ph_picture(t, x, y, w, h, r, WHITE_A(200)); gfx_rrect_v(x, y, w, h, r, col_alpha(f->tint, 0.30f), col_alpha(col_mix(f->tint, 0xff000000u, 0.62f), 0.93f)); }
-  gfx_ring(x, y, w, h, r, 1, WHITE_A(24)); int rtl = app_rtl();
+  gfx_ring(x, y, w, h, r, 1, WHITE_A(24)); int rtl = app_rtl(); if (f->plat && plat_tiles() == PLT_CORNER) plat_corner(f->plat, f->tint, x, y, w, h);
   if (own && f->art[0]) text_draw(f->name, rtl ? x + w - 4 : x + 4, y + h + 9, 23, 600, WHITE_A(205), 0, w - 8, ALIGN_START);
   if (!f->art[0]) { int px = w < 240 ? 26 : 31; float lh = px * 1.2f, pad = 18; const char *nm = T(f->name); int n = text_wrap_count(nm, w - 2 * pad, 2, px, 800, -0.3f); if (n < 1) n = 1;
     text_draw_wrapped(nm, rtl ? x + w - pad : x + pad, y + h - 14 - n * lh, w - 2 * pad, 2, px, 800, WHITE_A(250), -0.3f, ALIGN_START, lh); } }
@@ -47,6 +48,18 @@ typedef struct { int st, tries; char id[SB_ID], art[512], mid[512]; } Cover; /* 
 typedef struct { int sec, first, n, shape, cap; float y, w, h; } WRow;
 #define MAXR 300
 static struct { int up, sec, idx, pill, nr, ncov, flying, still; unsigned gen; FoldSec *s; int ns; int base[64]; WRow row[MAXR]; float ty[64], total; Cover *cov; Tween sy; Nudge nudge; Timer1 fade; double sigAt; float px, pw; } W; /* pill: on All catalogs */
+
+/* a service's logo opening over its tile: each time the highlight comes on it, once; it goes as the highlight leaves */
+static int row_at(int sec, int idx);
+static struct { int on, off; Timer1 play, leave; float wasT; } P = { .on = -1, .off = -1 };
+static void play_tick(float dt) {
+  int r = topNav.active || W.pill || plat_tiles() != PLT_PLAY ? -1 : row_at(W.sec, W.idx), k = r >= 0 && W.s[W.sec].f[W.idx].plat ? W.sec * 4096 + W.idx : -1;
+  timer_tick(&P.play, dt); timer_tick(&P.leave, dt); if (k == P.on) return;
+  if (P.on >= 0) { P.off = P.on; P.wasT = timer_x(&P.play); timer_start(&P.leave, 0.28f); }
+  P.on = k; if (k == P.off) P.off = -1; if (k >= 0) timer_start(&P.play, PLAT_PLAY_S); else P.play.on = 0; }
+static void play_draw(const Fold *f, int k, float x, float y, float w, float h) {
+  if (!f->plat) return; if (k == P.on) plat_play(f->plat, f->tint, x, y, w, h, CARD_R, timer_x(&P.play), 1);
+  else if (k == P.off && P.leave.on) plat_play(f->plat, f->tint, x, y, w, h, CARD_R, P.wasT, 1 - timer_x(&P.leave)); }
 
 static int sec_shape(const FoldSec *s) { int k[3] = { 0 }; for (int i = 0; i < s->n; i++) k[s->f[i].shape == 1 ? 1 : s->f[i].shape == 2 ? 2 : 0]++; return k[1] >= k[0] && k[1] >= k[2] ? 1 : k[2] > k[0] ? 2 : 0; }
 static void wall_layout(void) {
@@ -64,7 +77,7 @@ static void on_coll(ItemList *l, int cached, void *ud) { (void)cached; uintptr_t
   if ((u >> 6) != (W.gen & 0xffffff) || i >= W.ns) { itemlist_free(l); return; }
   if (l->n || W.s[i].asked < 2) { int first = !W.s[i].n; fold_fill(&W.s[i], l); if (first) timer_start(&W.fade, 0.3f); } W.s[i].asked = 2; itemlist_free(l); wall_layout(); if (W.still) W.sec = W.idx = -1; wall_settle(); } /* (nobody has moved yet: the first tile, now that it is here) */
 static void wall_make(void) {
-  static unsigned fg; folds_refresh(); if (fg == folds_gen() && W.up) return; fg = folds_gen(); /* (made again by whoever asks first: never on with what was freed) */ W.up = 1; W.still = 1; W.gen++; W.flying = 0; W.s = folds(&W.ns); if (W.ns > 64) W.ns = 64; int n = 0;
+  static unsigned fg; folds_refresh(); if (fg == folds_gen() && W.up) return; fg = folds_gen(); /* (made again by whoever asks first: never on with what was freed) */ W.up = 1; P.on = P.off = -1; W.still = 1; W.gen++; W.flying = 0; W.s = folds(&W.ns); if (W.ns > 64) W.ns = 64; int n = 0;
   for (int i = 0; i < W.ns; i++) { W.base[i] = W.s[i].kind == FS_COLL ? -1 : n; if (W.s[i].kind != FS_COLL) n += W.s[i].n; }
   free(W.cov); W.cov = calloc((size_t)(n ? n : 1), sizeof *W.cov); W.ncov = W.cov ? n : 0; wall_layout(); wall_settle();
   for (int i = 0; i < W.ns; i++) if (W.s[i].kind == FS_COLL && !W.s[i].asked) { static CatalogDef d; W.s[i].asked = 1; void *ud = (void *)(uintptr_t)(((uintptr_t)(W.gen & 0xffffff) << 6) | (uintptr_t)i);
@@ -84,7 +97,7 @@ static void covers_pump(void) {
     for (int k = r->first; k < r->first + r->n && W.flying < 2; k++) { Cover *c = cover_of(r->sec, k); const Fold *f = &W.s[r->sec].f[k]; if (!c || c->st) continue; static CatalogDef d;
       if (c->tries >= f->n || !sb_disc_def_at(f->src[c->tries].ai, f->src[c->tries].ci, f->src[c->tries].genre, &d)) { c->st = 3; continue; }
       c->st = 1; W.flying++; sb_catalog(&d, on_cover, (void *)(uintptr_t)(((uintptr_t)(W.gen & 0x3ffff) << 12) | (uintptr_t)(W.base[r->sec] + k))); } } }
-static void wall_enter(const void *p) { (void)p; wall_make(); timer_start(&W.fade, 0.3f); W.sigAt = app_now(); }
+static void wall_enter(const void *p) { (void)p; P.on = P.off = -1; wall_make(); timer_start(&W.fade, 0.3f); W.sigAt = app_now(); }
 static float col_x(const WRow *r, int c) { return X0 + c * (r->w + TGAP); }
 static void wall_open(void) { int ri = row_at(W.sec, W.idx); if (ri < 0) return; Fold f; fold_copy(&f, &W.s[W.sec].f[W.idx]); Cover *c = cover_of(W.sec, W.idx); if (c && c->st == 2 && !f.bg[0]) snprintf(f.bg, sizeof f.bg, "%s", c->mid); app_go(SCR_FOLDER, &f, 0); fold_free(&f); }
 static int wall_key(int k) {
@@ -104,7 +117,7 @@ static int wall_key(int k) {
 static void wall_tick(float dt) {
   if (app_now() - W.sigAt > 3) { W.sigAt = app_now(); wall_make(); } /* (an addon added or set up again elsewhere) */
   int r = row_at(W.sec, W.idx); float view = SB_H - WTOP, to = 0; if (!W.pill && r > 0) { to = W.row[r].y - 210; if (to > W.total - view + 30) to = W.total - view + 30; if (to < 0) to = 0; }
-  tween_to(&W.sy, to, 0.3f, EASE_OUT); tween_tick(&W.sy, dt); timer_tick(&W.fade, dt); nudge_tick(&W.nudge, dt); covers_pump(); }
+  tween_to(&W.sy, to, 0.3f, EASE_OUT); tween_tick(&W.sy, dt); timer_tick(&W.fade, dt); nudge_tick(&W.nudge, dt); covers_pump(); play_tick(dt); }
 static void wall_hit(int sec, int idx) { topNav.active = 0; W.still = 0; if (sec < 0) { W.pill = 1; return; } W.pill = 0; W.sec = sec; W.idx = idx; }
 static int wall_origin(float *x, float *y) { if (topNav.active) return 0; if (W.pill) { *x = mir(W.px, W.pw) + W.pw / 2; *y = WTOP + 24 - W.sy.v; return 1; } int r = row_at(W.sec, W.idx); if (r < 0) return 0;
   const WRow *w = &W.row[r]; *x = mir(col_x(w, W.idx - w->first), w->w) + w->w / 2; *y = WTOP + w->y - W.sy.v + w->h / 2; return 1; }
@@ -120,7 +133,7 @@ static void wall_draw(void) {
   for (int pass = 0; pass < 2; pass++) for (int i = 0; i < W.nr; i++) { const WRow *r = &W.row[i]; if (r->y + r->h + CAP_H < a || r->y > b) continue;
     if (!r->n) { if (!pass) for (int c = 0; c < 6; c++) ph_box(mir(col_x(r, c), r->w), r->y, r->w, r->h, CARD_R); continue; } /* (a collection on its way) */
     for (int c = 0; c < r->n; c++) { int k = r->first + c, foc = i == fr && k == W.idx; if (foc != pass) continue; const Fold *f = &W.s[r->sec].f[k]; const Cover *cv = cover_of(r->sec, k); float x = mir(col_x(r, c), r->w);
-      unsigned long long lk = lift_key(&W, r->sec * 4096 + k); lift_begin(lk, foc, 0, x, r->y, r->w, r->h, CARD_R); tile_draw(f, cv && cv->st == 2 ? cv->art : NULL, x, r->y, r->w, r->h, r->cap); lift_end(lk, x, r->y, r->w, r->h, CARD_R);
+      unsigned long long lk = lift_key(&W, r->sec * 4096 + k); lift_begin(lk, foc, 0, x, r->y, r->w, r->h, CARD_R); tile_draw(f, cv && cv->st == 2 ? cv->art : NULL, x, r->y, r->w, r->h, r->cap); play_draw(f, r->sec * 4096 + k, x, r->y, r->w, r->h); lift_end(lk, x, r->y, r->w, r->h, CARD_R);
       hit_add(x, r->y, r->w, r->h, wall_hit, NULL, r->sec, k); } }
   if (!W.nr) text_draw(T("Nothing found."), rtl ? SB_W - X0 : X0, 70, 27, 400, WHITE_A(191), 0, 0, rtl ? ALIGN_RIGHT : ALIGN_LEFT);
   gfx_offset_pop(); gfx_clip_pop(); gfx_opacity_pop(); }

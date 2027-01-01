@@ -54,6 +54,8 @@ static int plat_of(const char *id, const char *name) {
   if (!strncmp(id, "streaming.", 10)) { size_t l = strcspn(id + 10, "._:-"); for (int i = 0; i < NPLAT; i++) if (PLAT[i].code && strlen(PLAT[i].code) == l && !strncmp(id + 10, PLAT[i].code, l)) return i; }
   int best = -1; size_t len = 0; for (int i = 0; i < NPLAT; i++) for (int k = 0; k < 2; k++) { const char *w = k ? PLAT[i].alias : PLAT[i].name; if (w && strlen(w) > len && has_words(name, w)) { best = i; len = strlen(w); } }
   return best; }
+/* a folder called as a service is ("Netflix", not "Netflix and more") */
+static const char *plat_called(const char *s) { for (int i = 0; i < NPLAT; i++) if (!strcasecmp(s, PLAT[i].name) || (PLAT[i].alias && !strcasecmp(s, PLAT[i].alias))) return PLAT[i].name; return NULL; }
 static int is_anime(const char *id, const char *name, const char *type) {
   return !strncmp(type, "anime", 5) || !strncmp(id, "mal.", 4) || !strncmp(id, "anilist.", 8) || !strncmp(id, "kitsu", 5) || has_text(id, "anime") || has_text(name, "anime"); }
 static const char *genre_opt(const cJSON *cat, const Genre *g) { /* the option a catalog offers that genre under, NULL when it does not */
@@ -87,7 +89,7 @@ int folds_refresh(void) {
       ci++; }
     ai++; }
   if (!coll) { FoldSec *s = sec_add(FS_PLAT, "Platforms"); /* (in the order above, not the addon's: the known ones first) */
-    if (s) for (int p = 0; p < NPLAT; p++) { Fold *f = NULL; for (int i = 0; i < nc; i++) if (c[i].plat == p) { if (!f) f = fold_add(s, PLAT[p].name, PLAT[p].tint); if (f) src_add(f, c[i].ai, c[i].ci, "", c[i].name, c[i].type); } }
+    if (s) for (int p = 0; p < NPLAT; p++) { Fold *f = NULL; for (int i = 0; i < nc; i++) if (c[i].plat == p) { if (!f && (f = fold_add(s, PLAT[p].name, PLAT[p].tint))) f->plat = PLAT[p].name; if (f) src_add(f, c[i].ai, c[i].ci, "", c[i].name, c[i].type); } }
     sec_drop_empty(); s = sec_add(FS_ANIME, "Anime");
     if (s) for (int i = 0; i < nc; i++) if (c[i].anime) { Fold *f = fold_named(s, c[i].name); if (!f && s->n < 24) f = fold_add(s, c[i].name, 0); if (f) src_add(f, c[i].ai, c[i].ci, "", c[i].name, c[i].type); }
     sec_drop_empty(); }
@@ -107,7 +109,7 @@ FoldSec *folds(int *n) { *n = nsec; return secs; }
 void fold_fill(FoldSec *s, const ItemList *l) {
   folds_free(s->f, s->n); s->f = NULL; s->n = 0;
   for (int i = 0; l && i < l->n; i++) { const Item *it = &l->items[i]; if (strcmp(it->type, "collection") || !it->id[0]) continue; Fold *f = fold_add(s, it->name, 0); if (!f) return;
-    PUT(f->id, it->id); PUT(f->art, it->poster); PUT(f->bg, it->background); f->shape = it->shape; f->ai = s->ai; } }
+    PUT(f->id, it->id); PUT(f->art, it->poster); PUT(f->bg, it->background); f->shape = it->shape; f->ai = s->ai; f->plat = plat_called(f->name); } }
 int fold_meta(const cJSON *meta, int ai, Fold *f, Fold **subs, int *nsubs) {
   *subs = NULL; *nsubs = 0; fold_free(f); const cJSON *col = js_obj(meta, "collection"), *its = js_arr(col, "items"), *ss = js_arr(col, "sources"), *o;
   if (its) { FoldSec s; memset(&s, 0, sizeof s); s.ai = ai; ItemList l = { 0 }; int n = cJSON_GetArraySize(its); l.items = calloc((size_t)(n ? n : 1), sizeof(Item));

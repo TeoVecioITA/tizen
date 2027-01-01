@@ -1,15 +1,25 @@
 /* tests/folders: Discover's folders (src/core/folders.c) from made-up addons shaped as the real ones, the wall and an open
    folder (src/screens/folders.c) by the remote's keys. Given a folder, it writes their pages there */
+#define icon_draw svg_tick /* (here the logos are drawn from their own paths) */
 #include "svg.h"
+#undef icon_draw
+void icon_draw(const char *name, float x, float y, float s, uint32_t c);
 #include "core/addons.h"
 #include "core/json.h"
 #include "screens/folders.c"
+#include "ui/platlogo.c"
+#include "icons.h"
 #include "words.h"
 #include "real.h"
 static int fails, checks;
 #define CHECK(c, ...) do { checks++; if (!(c)) { if (++fails < 30) { printf("FAIL line %d: ", __LINE__); printf(__VA_ARGS__); puts(""); } } } while (0)
 static int italian = 1; static unsigned gen = 1; unsigned i18n_gen(void) { return gen; } const char *i18n_lang(void) { return italian ? "it" : "en"; }
 const char *T(const char *k) { if (italian) for (size_t i = 0; i < sizeof IT / sizeof *IT; i++) if (!strcmp(IT[i][0], k)) return IT[i][1]; return k; }
+/* ---- the logos ---- */
+static const char *tiles = "corner"; const char *store_get(const char *k, const char *d) { return !strcmp(k, "platTiles") ? tiles : d; }
+int icon_exists(const char *n) { for (size_t i = 0; i < sizeof IC / sizeof *IC; i++) if (!strcmp(IC[i].name, n)) return 1; return 0; }
+void icon_draw(const char *name, float x, float y, float s, uint32_t c) { size_t i = 0; while (i < sizeof IC / sizeof *IC && strcmp(IC[i].name, name)) i++; CHECK(i < sizeof IC / sizeof *IC, "no icon %s", name); if (i == sizeof IC / sizeof *IC) return; keep('l', x, y, s, s);
+  out("<path transform=\"translate(%.2f %.2f) scale(%.5f)\" d=\"%s\" fill=\"%s\"/>\n", x, y, s / IC[i].vb, IC[i].d, col(c)); }
 /* ---- the app around it ---- */
 Scr SCR = SCR_FOLD; TopNav topNav; static int toBar; void topnav_focus(void) { toBar++; topNav.active = 1; }
 static char opened[SB_ID]; void app_open_item(const Item *it) { snprintf(opened, sizeof opened, "%s", it->id); }
@@ -68,6 +78,26 @@ static void pump(void) { Ask b[200]; int n = nq; memcpy(b, Q, sizeof b); nq = 0;
         "\"sources\":[{\"type\":\"movie\",\"catalogId\":\"streaming.nfx\"},{\"type\":\"series\",\"catalogId\":\"streaming.nfx\",\"genre\":\"Azione\",\"name\":\"Netflix \xc2\xb7 Azione\"},{\"type\":\"series\",\"catalogId\":\"gone\"}]}}");
       else if (strstr(b[i].url, ":a:9")) m = cJSON_Parse("{\"id\":\"aiom.collection:a:9\",\"collection\":{\"sources\":[{\"type\":\"series\",\"catalogId\":\"streaming.amp\"}]}}");
       else if (strstr(b[i].url, ":b:")) m = cJSON_Parse("{\"id\":\"x\",\"collection\":{}}"); b[i].mcb(m, b[i].ud); cJSON_Delete(m); } else b[i].cb(list(&b[i]), b[i].page ? -1 : 0, b[i].ud); /* (a page: whether there is more is not said) */ }
+/* ---- every service, on tiles of both shapes ---- */
+static const char *const MORE[] = { "Peacock", "Discovery+", "Canal+", "Criterion Channel", "Curiosity Stream", "BET+", "Videoland", "\xc3\x89toile" };
+#define NALL (NLOGO + (int)(sizeof MORE / sizeof *MORE))
+static const char *svc(int i) { return i < NLOGO ? LOGO[i].name : MORE[i - NLOGO]; }
+static void inside(const char *nm, float x, float y, float w, float h, int corner) { /* what was drawn since nbox was 0: whole, off the edges; in a corner, clear of the cut */
+  float s = w > h ? w * 0.48f : w * 0.62f, sy = s * 85 / 135; int seen = 0;
+  for (int i = 0; i < nbox; i++) { float l = box[i].x, t = box[i].y, bw = box[i].w, bh = box[i].h; if (box[i].what == 'l') { if (corner && !seen && i < 2) continue; float r = 1; for (int k = 0; k < NLOGO; k++) if (!strcmp(LOGO[k].name, nm)) r = !corner && LOGO[k].word ? LOGO[k].wr : LOGO[k].mr; if (!strcmp(nm, "Paramount+") && !corner && !seen) r = LOGO[6].wr;
+      else if (!corner && !strcmp(nm, "Paramount+")) r = LOGO[6].mr; float cw = r > 1 ? bw : bw * r, ch = r > 1 ? bh / r : bh; l += (bw - cw) / 2; t += (bh - ch) / 2; bw = cw; bh = ch; } else if (box[i].what == 't') { t += bh * 0.23f; bh *= 0.53f; } else continue;
+    seen++; CHECK(l >= x + 5 && t >= y + 5 && l + bw <= x + w - 5 && t + bh <= y + h - 5, "%s: %.0f %.0f, %.0f x %.0f, out of its tile", nm, l - x, t - y, bw, bh);
+    if (corner) CHECK((l + bw - x) / s + (t + bh - y) / sy <= 1.0f, "%s: over the cut (%.2f)", nm, (l + bw - x) / s + (t + bh - y) / sy); else CHECK(bh >= 12 && (bw >= 40 || nbox > 1), "%s: small (%.0f x %.0f)", nm, bw, bh); }
+  CHECK(seen, "%s: nothing drawn", nm); }
+static void logos(const char *dir) { char p[400];
+  for (int pg = 0; pg < 4; pg++) { static const char *const N[] = { "logo-corner", "logo-end", "logo-corner-tall", "logo-end-tall" }; int tall = pg > 1; float w = tall ? 205 : 281, h = tall ? 307 : 158; snprintf(p, sizeof p, "%s/%s.svg", dir ? dir : "", N[pg]); svg_open(dir ? p : NULL);
+    for (int i = 0; i < NALL; i++) { float x = 62 + i % (tall ? 8 : 6) * (w + 22), y = 40 + i / (tall ? 8 : 6) * (h + 22); uint32_t tint = 0xff33408eu; gfx_rrect_v(x, y, w, h, 14, 0xff8a7a66u, 0xff2a3a44u); nbox = 0;
+      if (pg & 1) plat_play(svc(i), tint, x, y, w, h, 14, 1, 1); else plat_corner(svc(i), tint, x, y, w, h); inside(svc(i), x, y, w, h, !(pg & 1)); }
+    svg_close(); }
+  static const char *const WHO[] = { "Netflix", "HBO Max", "Disney+", "Paramount+", "MUBI", "Peacock", "Crunchyroll" }; static const float AT[] = { 0.06f, 0.16f, 0.32f, 0.50f, 0.66f, 1 };
+  snprintf(p, sizeof p, "%s/logo-play.svg", dir ? dir : ""); svg_open(dir ? p : NULL); for (int i = 0; i < 7; i++) for (int k = 0; k < 6; k++) { float x = 62 + k * 303, y = 16 + i * 152; gfx_rrect_v(x, y, 250, 141, 14, 0xff8a7a66u, 0xff2a3a44u); plat_play(WHO[i], 0xff6a5a10u, x, y, 250, 141, 14, AT[k], 1); } svg_close();
+  snprintf(p, sizeof p, "%s/logo-studio.svg", dir ? dir : ""); svg_open(dir ? p : NULL); { static const char *const V[] = { "corner", "play", "none" }; for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) plat_sample(V[i], 62 + 420 * i, 40 + 240 * k, 380, 214, k ? k * 0.8f : -0.2f, 1); icon_draw("st_plats", 1500, 60, 120, 0xffffffffu); } svg_close();
+  for (int i = 0; i < NALL; i++) for (int k = 0; k <= 200; k++) { svg_open(NULL); int c = ncl, o = noff; plat_play(svc(i), 1, 0, 0, 281, 158, 14, k / 200.0f, 1); CHECK(ncl == c && noff == o, "%s: what it pushed", svc(i)); } }
 /* ---- walking about ---- */
 static Screen *S(void) { return SCR == SCR_FOLDER ? &folderScreen : &foldScreen; }
 static void rest(int answers) { for (int i = 0; i < 40; i++) { nowT += 0.05; S()->tick(0.05f); if (answers) pump(); } }
@@ -96,6 +126,14 @@ int main(int argc, char **argv) {
   { int own = 0, seen = 0; for (int i = 0; i < W.ncov; i++) { int dup = 0; if (W.cov[i].st != 2) { CHECK(!W.cov[i].st, "one in view with none"); continue; } seen++; for (int j = 0; j < i; j++) dup |= !strcmp(W.cov[i].id, W.cov[j].id); own += !dup; } CHECK(seen >= 15 && own == 14, "%d pictures among %d folders: all there are", own, seen); for (int i = 0; i < W.ncov; i++) CHECK(strcmp(W.cov[i].id, "tt666") && (W.cov[i].st != 2 || W.cov[i].art[0]), "not one marked Not for me, nor without a picture"); }
   K(K_LEFT); CHECK(nudged, "the edge"); K(K_UP); CHECK(W.pill, "up: every catalog"); show(dir, "folders-all"); K(K_UP); CHECK(toBar == 1, "then the bar"); topNav.active = 0; K(K_OK); CHECK(SCR == SCR_DISC, "opened"); SCR = SCR_FOLD; foldScreen.enter(NULL); K(K_DOWN); CHECK(!W.pill, "back on the tiles");
   { int n = 0, last = -1; while (n < 40) { int r = row_at(W.sec, W.idx); CHECK(r > last, "down a row"); last = r; int was = W.sec * 100 + W.idx; K(K_DOWN); if (W.sec * 100 + W.idx == was) break; n++; } CHECK(last == W.nr - 1, "to the last row"); rest(1); show(dir, "folders-end"); CHECK(K(K_BACK) == 1 && !row_at(W.sec, W.idx), "back: the top"); CHECK(K(K_BACK) == 0, "then the bar"); }
+  /* the logos: in the corner, or opening once each time the highlight comes */
+  logos(dir); { FoldSec *s = sec(FS_PLAT); for (int i = 0; s && i < s->n; i++) CHECK(s->f[i].plat && !strcmp(s->f[i].plat, s->f[i].name), "%s is a service", s->f[i].name); s = sec(FS_GENRE); for (int i = 0; s && i < s->n; i++) CHECK(!s->f[i].plat, "%s is none", s->f[i].name); }
+  go_to(FS_PLAT, "Netflix"); show(NULL, "corners"); { int n = 0; for (int i = 0; i < nbox; i++) n += box[i].what == 'l'; CHECK(n >= 15 && P.on < 0, "five corners, nothing playing (%d)", n); }
+  tiles = "none"; rest(0); show(dir, "folders-plain"); { int n = 0; for (int i = 0; i < nbox; i++) n += box[i].what == 'l'; CHECK(!n, "pictures alone"); }
+  tiles = "play"; S()->tick(0.016f); { int me = W.sec * 4096 + W.idx; CHECK(P.on == me && P.play.on, "it starts"); for (int i = 0; i < 40; i++) S()->tick(0.016f); show(dir, "folders-play"); CHECK(P.play.on, "still going"); for (int i = 0; i < 70; i++) S()->tick(0.016f); CHECK(P.on == me && !P.play.on, "done after %.1f s", 111 * 0.016f);
+    for (int i = 0; i < 2000; i++) { S()->tick(0.016f); CHECK(!P.play.on, "again, by itself"); } show(dir, "folders-played"); S()->key(K_RIGHT); S()->tick(0.016f); CHECK(P.on == me + 1 && P.play.on && P.off == me && P.leave.on, "the next one starts, this one goes"); show(NULL, "between two"); for (int i = 0; i < 30; i++) S()->tick(0.016f); CHECK(!P.leave.on, "gone");
+    S()->key(K_LEFT); S()->tick(0.016f); CHECK(P.on == me && P.play.on && timer_x(&P.play) < 0.05f, "back on it: once more, from the start"); topNav.active = 1; S()->tick(0.016f); CHECK(P.on < 0 && P.leave.on, "up to the bar: it goes"); topNav.active = 0; S()->tick(0.016f); CHECK(P.on == me && P.off < 0, "and back");
+    go_to(FS_GENRE, "Action"); CHECK(P.on < 0, "a genre has none"); foldScreen.enter(NULL); CHECK(P.on < 0, "the wall opened again"); } tiles = "corner"; rest(0);
   /* a folder of two catalogs */
   go_to(FS_PLAT, "Netflix"); nq = 0; asked = 0; K(K_OK); CHECK(SCR == SCR_FOLDER && F.nrow == 2 && bgNow[0], "open, over its cover"); show(dir, "folder-wait"); CHECK(asked == 2, "its two lists asked (%d)", asked); rest(1); show(dir, "folder"); CHECK(F.row[0].items.n == 15, "%d: the one marked Not for me left out", F.row[0].items.n);
   /* the backdrop behind it goes with the highlight */
@@ -115,7 +153,7 @@ int main(int argc, char **argv) {
   rtlOn = 1; foldScreen.enter(NULL); rest(1); show(dir, "folders-rtl"); go_to(FS_PLAT, "Netflix"); K(K_OK); rest(1); show(NULL, "a folder"); rtlOn = 0; SCR = SCR_FOLD;
   /* collections made in the addon: first, and no services or anime made here */
   set("[" CINE "," AIOM(COLLS) "]"); nq = 0; foldScreen.enter(NULL); CHECK(sec(FS_COLL) && !sec(FS_PLAT) && !sec(FS_ANIME) && sec(FS_GENRE), "their owner's"); f = find(sec(FS_ADDON), "AIOMetadata"); CHECK(f && f->n == 13, "all the rest under the addon (%d)", f ? f->n : 0);
-  rest(0); show(dir, "collections-wait"); rest(1); show(dir, "collections"); CHECK(W.s[0].n == 3 && W.s[1].n == 2 && W.sec == 0 && W.idx == 0, "their folders, the first one focused (%d, %d)", W.sec, W.idx); go_to(FS_COLL, "Netflix"); K(K_OK); CHECK(F.loading, "asked for"); show(NULL, "a folder on its way"); rest(1); CHECK(F.nsub == 2 && F.f.n == 2, "its folders and its lists, not the one that is gone (%d, %d)", F.nsub, F.f.n); show(dir, "collection-folder");
+  rest(0); show(dir, "collections-wait"); rest(1); show(dir, "collections"); CHECK(W.s[0].f[0].plat && !W.s[0].f[1].plat, "an owner's Netflix wears its logo too"); CHECK(W.s[0].n == 3 && W.s[1].n == 2 && W.sec == 0 && W.idx == 0, "their folders, the first one focused (%d, %d)", W.sec, W.idx); go_to(FS_COLL, "Netflix"); K(K_OK); CHECK(F.loading, "asked for"); show(NULL, "a folder on its way"); rest(1); CHECK(F.nsub == 2 && F.f.n == 2, "its folders and its lists, not the one that is gone (%d, %d)", F.nsub, F.f.n); show(dir, "collection-folder");
   CHECK(!strcmp(F.row[2].title, "Netflix \xc2\xb7 Azione \xc2\xb7 Serie TV") || !strcmp(F.row[2].title, "Netflix \xc2\xb7 Azione"), "%s", F.row[2].title); K(K_OK); rest(1); CHECK(F.depth == 1 && fd_grid(), "a folder in it"); show(NULL, "inside"); CHECK(K(K_BACK) == 1 && F.depth == 0, "back to it"); rest(1); CHECK(F.nsub == 2 && F.r == 0 && F.row[0].col == 0, "as it was"); CHECK(K(K_BACK) == 0, "then the wall"); SCR = SCR_FOLD;
   { FoldSec *s = sec(FS_COLL) + 1; W.sec = 1; W.idx = 1; rest(1); K(K_OK); rest(1); CHECK(!F.nrow, "an empty folder"); show(NULL, "an empty folder"); K(K_DOWN); K(K_OK); K(K_BACK); SCR = SCR_FOLD; (void)s; }
   { Item it; memset(&it, 0, sizeof it); snprintf(it.type, sizeof it.type, "movie"); snprintf(it.id, sizeof it.id, "tt1"); CHECK(!folder_open_item(&it), "a title is not a folder"); snprintf(it.type, sizeof it.type, "collection"); CHECK(!folder_open_item(&it) || SCR == SCR_FOLDER, "asked of the addon that has it"); SCR = SCR_FOLD;

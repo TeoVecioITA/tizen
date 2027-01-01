@@ -1719,7 +1719,7 @@ static void uf_draw(Board *b, float A) {
     else row_ahead(b, r, i);
     y += h; }
   gfx_clip_pop(); }
-enum { C_LAYOUT, C_COLOUR, C_TRAILERS, C_ROWS, C_SPOILERS, C_CLOCK, C_SAVER, C_APPLY, NCATS }; /* (Apply: the rail's last stop, OK there closes it all kept) */ /* (the studio's stops: its code is further down) */
+enum { C_LAYOUT, C_COLOUR, C_PLATS, C_TRAILERS, C_ROWS, C_SPOILERS, C_CLOCK, C_SAVER, C_APPLY, NCATS }; /* (Apply: the rail's last stop, OK there closes it all kept) */ /* (the studio's stops: its code is further down) */
 /* Unfold: the flat page and one soft glow (one quad), both in the theme's colour: a chosen accent's own; with a dynamic one
    (From the logo / From the artwork) the focused title's, from its logo or its artwork as that setting says, gliding to the
    next title's in about half a second (a channel, or a title whose colours are still worked out: the accent as it is) */
@@ -2180,13 +2180,14 @@ static void home_size_tick(float dt) { Board *b = &boards[0]; float t = home_k()
    stand (its note: arr_enter). Saved under Settings › Appearance's own keys (they follow the person: store.c, profiles.c). */
 #include "screens/settings.h"
 #include "ui/spoil.h"
+#include "ui/platlogo.h"
 #include "core/trailer.h"
 #include "core/bgtrailer.h"
 #include "core/json.h"
 extern const uint32_t *settings_accent_rgb(int i); /* (core/app.c: the accent's colours) */
-static const char *const CAT_NAME[NCATS] = { "Layout", "Colour", "Trailers", "Rows", "Spoilers", "Clock", "Screensaver", "Apply" };
-static const char *const CAT_ICON[NCATS] = { "st_layout", "st_colour", "st_trailer", "st_rows", "st_spoil", "st_clock", "st_saver", "check" };
-static const char *const CAT_KEY[NCATS] = { "homeStyle", "accent", "trailerPlace", NULL, "spoilers", "clockFormat", "ssDelay", NULL };
+static const char *const CAT_NAME[NCATS] = { "Layout", "Colour", "Platforms in Discover", "Trailers", "Rows", "Spoilers", "Clock", "Screensaver", "Apply" };
+static const char *const CAT_ICON[NCATS] = { "st_layout", "st_colour", "st_plats", "st_trailer", "st_rows", "st_spoil", "st_clock", "st_saver", "check" };
+static const char *const CAT_KEY[NCATS] = { "homeStyle", "accent", "platTiles", "trailerPlace", NULL, "spoilers", "clockFormat", "ssDelay", NULL };
 #define NLAY 3
 static const char *const LAY_NAME[NLAY] = { "Classic", "Cinema", "Unfold" }; /* (LY_CLASSIC, LY_CINEMA, LY_UNFOLD) */
 static const char *const LAY_VAL[NLAY] = { "0", "1", "3" }; /* (homeStyle's numbers: 2 was Billboard's) */
@@ -2265,6 +2266,8 @@ static void st_layout(SLay *L, int cat, int confirm) {
     float h = si_row(L, IK_STEP, 1, y, "Volume", NULL); L->it[L->n - 1].off = off; y += h + 12; break; }
   case C_SPOILERS: n = settings_choices("spoilers", v, lb, 3); for (int i = 0; i < n; i++) y += si_row(L, IK_OPT, 0, y, lb[i], v[i]) + 12;
     L->sampleY = y + 6; y += 6 + 214 + 14 + 36 + 2 * 32 + 12; break;
+  case C_PLATS: n = settings_choices("platTiles", v, lb, 3); for (int i = 0; i < n; i++) y += si_row(L, IK_OPT, 0, y, lb[i], v[i]) + 12;
+    L->sampleY = y + 8; y += 8 + 214 + 12; break;
   case C_CLOCK: n = settings_choices("clockFormat", v, lb, 2); for (int i = 0; i < n; i++) y += si_row(L, IK_OPT, 0, y, lb[i], v[i]) + 12; break;
   case C_SAVER: n = settings_choices("ssDelay", v, lb, 5); for (int i = 0; i < n; i++) y += si_row(L, IK_OPT, 0, y, lb[i], v[i]) + 12; y += si_row(L, IK_ACT, A_SAVER, y, "Preview now", NULL) + 12; break;
   case C_APPLY: L->bodyY = y; L->bl = text_wrap_count(T(APPLY_BODY), ST_W, 4, 24, 400, 0); y += L->bl * 32 + 12; break;
@@ -2436,7 +2439,7 @@ static void st_leave_quiet(void) { if (!ED.on) return; extern float topnav_editk
   store_preview_clear(); accent_scope(NULL, NULL, NULL); accent_fade_time(0); app_clock_refresh(); tween_set(&ED.pill, 0); tween_set(&ED.rk, 0); tween_set(&ED.ak, 0); topnav_editk = 0; }
 static void st_close(Board *b) { st_finish(b, 0); }
 static void st_reset_all(Board *b) { store_preview_clear(); store_set("homeLayout", "");
-  if (!home_rows_only()) { static const char *const K[] = { "accent", "clockFormat", "spoilers", "ssDelay", "bgTrailer", "trailerPlace", "bgTrailerVol" }; store_set("homeScale", "100"); store_set("homeStyle", "0"); for (size_t i = 0; i < sizeof K / sizeof K[0]; i++) store_set(K[i], settings_look_default(K[i])); }
+  if (!home_rows_only()) { static const char *const K[] = { "accent", "platTiles", "clockFormat", "spoilers", "ssDelay", "bgTrailer", "trailerPlace", "bgTrailerVol" }; store_set("homeScale", "100"); store_set("homeStyle", "0"); for (size_t i = 0; i < sizeof K / sizeof K[0]; i++) store_set(K[i], settings_look_default(K[i])); }
   board_home_relayout(); int n = first_visible_row(b, 0, 1); if (b->rowIdx >= b->n || b->rows[b->rowIdx].shelved) b->rowIdx = n >= 0 ? n : 0; app_edit_kick(-1, 1); fprintf(stderr, "[home] studio: reset\n"); }
 static void st_scale(Board *b, int k) { int v = atoi(store_get("homeScale", "100")), mx = scale_max(); if (v < 40 || v > 130) v = 100; if (v > mx) v = mx; v += (k == K_RIGHT ? 10 : -10); if (v < 40 || v > mx) { nudge_start(&b->nudge, k); return; } char t[8]; snprintf(t, sizeof t, "%d", v); store_set("homeScale", t); board_home_rescale(); app_edit_kick(k == K_RIGHT ? 1 : -1, 1); sound_play(SND_TOGGLE); }
 static void st_volume(Board *b, int k) { const char *v[10]; int n = settings_choices("bgTrailerVol", v, NULL, 10), ci = 0; const char *cur = store_get("bgTrailerVol", settings_look_default("bgTrailerVol")); for (int i = 0; i < n; i++) if (!strcmp(v[i], cur)) ci = i;
@@ -2677,6 +2680,7 @@ static void st_content(Board *b, const SLay *L, float cx, float Y, float a, int 
   if (!L->confirm && cat == C_COLOUR) { st_colour_src(b, cx, Y + L->srcY, rtl, a, live);
     const char *nm = NULL; if (live && ED.inCard && ED.sel < L->n && L->it[ED.sel].kind == IK_SW) nm = L->it[ED.sel].lb; else for (int i = 0; i < L->n; i++) if (L->it[i].kind == IK_SW && !strcmp(L->it[i].val, kv)) nm = L->it[i].lb; /* the colour's name: the one focused, else the one kept */
     if (nm) text_draw(T(nm), ax, Y + L->nameY, 24, 500, WHITE_A((int)(170 * a)), 0, 380, al); }
+  if (!L->confirm && cat == C_PLATS) plat_sample(live && ED.inCard && ED.sel < L->n && L->it[ED.sel].val ? L->it[ED.sel].val : kv, cx, Y + L->sampleY, 380, 214, (float)(app_now() - ED.restAt) - 0.25f, a); /* (each choice as its tile shows it, from the moment it is rested on) */
   if (!L->confirm && cat == C_SPOILERS) st_spoil_sample(b, cx, Y + L->sampleY, rtl, a); }
 /* the card: its glass as tall as its content, the content crossfading (and sliding 10 px the way the rail moved) when the
    category changes, while the height and place glide */
