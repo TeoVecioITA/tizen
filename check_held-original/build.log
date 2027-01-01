@@ -1,0 +1,15 @@
+== crash reports: off (no CRASH_URL)
+== account entries: off (no secret)
+== Compiling Stremio Origin native C sources...
+/home/runner/work/tizen/tizen/app/src/core/traktwatch.c:2:9: warning: '_DEFAULT_SOURCE' macro redefined [-Wmacro-redefined]
+    2 | #define _DEFAULT_SOURCE /* (timegm) */
+      |         ^
+/home/runner/kit/zig/lib/libc/include/generic-glibc/features.h:261:10: note: previous definition is here
+  261 | # define _DEFAULT_SOURCE        1
+      |          ^
+1 warning generated.
+== Linking libstremioorigin.so...
+== Checking ELF compliance for Tizen 4/5...
+== Built successfully: /home/runner/work/tizen/tizen/app/build/tizen/libstremioorigin.so
+-rwxr-xr-x 1 runner runner 34M Jan  1 20:53 /home/runner/work/tizen/tizen/app/build/tizen/libstremioorigin.so
+build/tizen/libstremioorigin.so: needs libGLESv2.so.2, libm.so.6, libc.so.6, libpthread.so.0, libdl.so.2; newest C library symbol GLIBC_2.17

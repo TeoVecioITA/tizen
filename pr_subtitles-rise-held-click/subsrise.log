@@ -1,0 +1,3 @@
+/usr/bin/ld: /tmp/ccIfan0s.o: in function `app_pointer_button':
+/home/runner/work/tizen/tizen/app/build/subsrise/part.h:25:(.text+0xfd3): undefined reference to `player_ptr'
+collect2: error: ld returned 1 exit status
