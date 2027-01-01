@@ -365,7 +365,7 @@ static int device(const char *what, const char *d, const char *acct) {
   snprintf(dir, sizeof dir, "%s", d); snprintf(cloudF, sizeof cloudF, "%s", acct); int first = !strcmp(what, "first"), none = !strcmp(what, "nokey"), other = !strcmp(what, "otherkey");
   char cmd[700]; snprintf(cmd, sizeof cmd, "mkdir -p %s", dir); if (system(cmd)) {} store_init(dir); if (!store_get("authKey", NULL)) seed_account("acct0007gggg"); { char c[40]; snprintf(c, sizeof c, "%08x-0000", (unsigned)getpid()); if (!strcmp(store_get("castId", ""), "deadbeef-0000-0000-0000-000000000000")) store_set("castId", c); }
   if (!none) { uint8_t sec[32]; for (int i = 0; i < 32; i++) sec[i] = (uint8_t)(other ? 7 * i : 200 - i); sbx_test_secret(sec); }
-  profsync_init(); profiles_account_enter("acct0007gggg"); int n0 = cloud_n();
+  profsync_init(); profiles_account_enter("acct0007gggg"); live(100); /* (frames drawn before the library answers, as in the app) */ int n0 = cloud_n();
   if (first) { char lee[12], kim[12]; store_set("uiLang", "it"); store_set("subsLang", "ita"); CHECK(profiles_add("Lee", 9, 4, lee, sizeof lee) && profiles_add("Kim", 3, 2, kim, sizeof kim), "two made");
     profiles_set_kids(lee, 1); profiles_set_limit(lee, 60); profiles_set_pic(lee, "https://a.b/c.gif", 1); profiles_set_pin(kim, "4321"); profiles_use(lee); wait_switch(); store_set("accent", "violet"); store_set("homeLayout", home_long()); store_set("aspect_tt1", "fill"); store_flush(); profiles_use(PROF_MAIN); wait_switch(); fill_lib(lee, 230); fill_lib(kim, 3);
     sync_now(); live(14000); CHECK(cloud_n() >= 237, "all of it written (%d)", cloud_n());
