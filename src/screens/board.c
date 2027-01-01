@@ -1265,7 +1265,7 @@ static int board_key(Board *b, int k) {
     return k != K_BACK; }
   if (!b->n || b->rowIdx >= b->n) { if (k == K_UP) topnav_focus(); return 1; }
   if (b->rows[b->rowIdx].filt && filt_key(b, k)) return 1;
-  if (k == K_BACK && b->kind == 1 && b->rows[b->rowIdx].filt) { topNav.idx = NAV_DISC; topnav_focus(); return 1; } /* Back on the strip: up to the bar, on Discover's own tab */
+  if (k == K_BACK && b->kind == 1 && b->rows[b->rowIdx].filt) return 0; /* Back on the strip: Discover's folders, where it was opened from */
   Row *r = &b->rows[b->rowIdx];
   if (k == K_RIGHT) move_h(b, 1);
   else if (k == K_LEFT) move_h(b, -1);
