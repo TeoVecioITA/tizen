@@ -1,7 +1,5 @@
-pr/discover-catalogs
-pr/discover-folders
-pr/platform-tiles
-pr/pick-for-me
-pr/calendar
-pr/top-bar-icons
-pr/new-while-away
+pr/what-did-they-say
+pr/find-a-line
+pr/line-by-line
+pr/where-were-we
+pr/who-is-in-it
