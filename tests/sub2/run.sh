@@ -6,6 +6,7 @@ python3 - "$ROOT" > "$ROOT/build/sub2/player_part.h" <<'P'
 import glob,json,sys
 r=sys.argv[1]; s=open(r+'/src/screens/player.c',encoding='utf-8').read()
 a=s.index("/* the second language's tab:"); b=s.index('static void tray_data(void) {',a); sys.stdout.write(s[a:b])
+a=s.index('static double ass_line(float vy, float vh) {'); b=s.index('static void ass_sync(void) {',a); sys.stdout.write(s[a:b])
 a=s.index('static void draw_sub2(void) {'); b=s.index('/* the subtitles */',a); sys.stdout.write(s[a:b])
 for l in ('it','de','es','fr','pt','pt-BR'):
     d={}

@@ -18,10 +18,11 @@ const char *subs_lang_canon(const char *c, char *o, size_t n) { snprintf(o, n, "
 #define lang_match subs_lang_match
 #define EMB_MAX 8
 #define SB_W 1920
-typedef struct { int k, ls, i, on, spin; char lb[200], u[1024]; } TItem; typedef struct { TItem *items; int n; char title[64]; } TCol; typedef struct { float v; } Mo;
+#define SB_H 1080
+typedef struct { int k, ls, i, on, spin; char lb[200], u[1024]; } TItem; typedef struct { TItem *items; int n; char title[64]; } TCol; typedef struct { float v, to; } Mo;
 typedef struct { int idx, forced; char lang[16]; } Emb;
 static int saidOn; static int said_on(void) { return saidOn; } /* ("What did they say?": subtitles for a moment, never a second one with them) */
-static struct { int isTrailer, embKnown, nEmb, mkvTracksOk, nExt, nAdx, extLoading, adxLoading, s2Done, live, mode; double subDelay; char curSub[300]; Emb emb[8]; SubEntry *ext, *adx; struct { char lang[24]; } pick; Mo s2Y; } P;
+static struct { int isTrailer, embKnown, nEmb, mkvTracksOk, nExt, nAdx, extLoading, adxLoading, s2Done, live, mode; double subDelay; char curSub[300]; Emb emb[8]; SubEntry *ext, *adx; struct { char lang[24]; } pick; Mo s2Y, subB; } P; static int posPct = 8; static int pos_pct(void) { return posPct; }
 static unsigned char embKind[EMB_MAX]; static MkvSession *mkv = (MkvSession *)&P; static double nowV; static double video_time(void) { return nowV; }
 static TItem *col_add(TCol *c, int k) { c->items = realloc(c->items, (size_t)(c->n + 1) * sizeof *c->items); TItem *x = &c->items[c->n++]; memset(x, 0, sizeof *x); x->k = k; return x; }
 const char *T(const char *s) { return s; } static void emb_label(int i, char *o, size_t n) { snprintf(o, n, "%s", P.emb[i].lang); }
@@ -61,4 +62,7 @@ int main(void) {
   film(); snprintf(P.curSub, sizeof P.curSub, "emb:2"); sub2_auto(); CHECK(!sub2_kind(), "English already"); snprintf(kept, sizeof kept, "it"); film(); snprintf(P.curSub, sizeof P.curSub, "emb:2"); sub2_auto(); CHECK(sub2_is_emb(1), "not the forced one"); snprintf(kept, sizeof kept, "fr"); film(); snprintf(P.curSub, sizeof P.curSub, "emb:1"); l0 = loads; sub2_auto(); CHECK(sub2_is_url("a2") && loads == l0 + 1, "a downloaded one"); cb(0, NULL, 0, cbUd); cb(0, NULL, 0, cbUd); CHECK(!sub2_kind() && toasts == 2, "chosen by the app: nothing said"); sub2_auto(); CHECK(loads == l0 + 2, "not tried for ever");
   film(); snprintf(kept, sizeof kept, "ja"); snprintf(P.curSub, sizeof P.curSub, "emb:1"); sub2_auto(); CHECK(!sub2_kind() && !P.s2Done, "none in Japanese but pictures: still looked for");
   { TItem x = { 4, 0, 0, 0, 0, "Off", "2:off" }; sub2_choose(&x); } CHECK(!kept[0], "off is kept"); film(); snprintf(P.curSub, sizeof P.curSub, "emb:1"); sub2_auto(); CHECK(P.s2Done && !sub2_kind(), "none wanted"); P.isTrailer = 1; sub2_emb(2, "en"); DRAW(11, "");
+  /* the usual subtitles, styled by the file: out of the way of the controls as the plain ones, never lower than the viewer's position */
+#define LINE(pct, lift, vy, want) do { posPct = pct; P.subB.to = (lift) > 0 ? (lift) : SB_H * (pct) / 100.0f; double g = ass_line(vy, SB_H - 2 * (vy)); CHECK(fabs(g - (want)) < .1, "position %d, lift %d: %.2f, not %.2f", pct, (int)(lift), g, (double)(want)); } while (0)
+  LINE(8, 0, 0, 0); LINE(20, 0, 0, 12); LINE(0, 0, 0, 0); LINE(8, 420, 0, 38.89); LINE(8, 200, 0, 18.52); LINE(45, 486, 0, 37); LINE(8, 669.6f, 0, 62); LINE(8, 420, 140, 35); LINE(8, 100, 140, 0); CHECK(ass_line(0, 0) == 0, "no picture yet");
   sub2_off(); free(A.items); free(B.items); printf("%d checks, %d failed\n", checks, fails); return fails != 0; }
