@@ -24,7 +24,7 @@ const TvCaps *best_caps(void) { return NULL; } double best_net_mbps(void) { retu
 int best_dur(const cJSON *m, const char *t) { (void)t; return atoi(js_str(m, "runtime", "0")); }
 void app_fmt_hm(int h, int m, char *o, size_t c) { snprintf(o, c, "%02d:%02d", h, m); }
 /* the details kept, by id */
-static struct { char id[40]; cJSON *m; } MT[8]; static int nmt, askedMeta; cJSON *sb_meta_cached(const char *type, const char *id) { (void)type; for (int i = 0; i < nmt; i++) if (!strcmp(MT[i].id, id)) return MT[i].m; return NULL; }
+static struct { char id[40]; cJSON *m; } MT[12]; static int nmt, askedMeta; cJSON *sb_meta_cached(const char *type, const char *id) { (void)type; for (int i = 0; i < nmt; i++) if (!strcmp(MT[i].id, id)) return MT[i].m; return NULL; }
 static void meta(const char *id, const char *js) { cJSON *j = cJSON_Parse(js); CHECK(j, "test's own: %s", js); snprintf(MT[nmt].id, 40, "%s", id); MT[nmt++].m = j; }
 void sb_meta(const char *t, const char *id, void (*cb)(cJSON *, void *), void *ud) { (void)t; (void)id; (void)cb; (void)ud; ++askedMeta; }
 static CwInfo CI; static char ciOf[40]; int lib_cw_info(const Item *it, CwInfo *o) { if (strcmp(it->id, ciOf)) return 0; *o = CI; return 1; }
@@ -49,9 +49,9 @@ static void t_sift(void) {
   meta("tt200", "{\"name\":\"Una serie\",\"releaseInfo\":\"2019-\",\"videos\":[{\"id\":\"tt200:1:1\",\"season\":1,\"episode\":1},{\"id\":\"tt200:1:2\",\"season\":1,\"episode\":2},{\"id\":\"tt200:2:1\",\"season\":2,\"episode\":1},{\"id\":\"tt200:2:2\",\"season\":2,\"episode\":2}]}");
   Stream e[4] = { mk("Una.serie.S02E02.1080p.WEB", 2), mk("Una.serie.S02E01.1080p.WEB", 2), mk("Una serie S01E02 1080p", 2), mk("Una serie 1080p", 2) }; sift_judge(e, 4, "series", "tt200:2:2", w); CHECK(!w[0] && w[1] == SIFT_EPISODE && w[2] == SIFT_EPISODE && !w[3], "the episode: %d %d %d %d", w[0], w[1], w[2], w[3]); sift_judge(s, 4, "tv", "ch", w); CHECK(!w[3], "a channel: untouched"); sift_judge(NULL, 0, "movie", "tt100", w);
   /* an anime's releases say the number alone; a film in parts; English hardly ever said */
-  meta("tt300", "{\"name\":\"Kagurabachi\",\"releaseInfo\":\"2027-\"}"); Stream k[4] = { mk("[Group] Kagurabachi - 05 [1080p]", 1), mk("[Group] Kagurabachi - 05v2 (1080p)", 1), mk("[Group] Kagurabachi - 06 [1080p]", 1), mk("Kagurabachi.S01E05.1080p.WEB", 1) };
-  sift_judge(k, 4, "series", "tt300:1:5", w); CHECK(!w[0] && !w[1] && w[2] && !w[3], "by its number alone: %d %d %d %d", w[0], w[1], w[2], w[3]);
-  meta("tt400", "{\"name\":\"Wicked\",\"year\":\"2024\",\"releaseInfo\":\"2024\"}"); Stream p[2] = { mk("Wicked.Part.I.2024.1080p.WEB", 5), mk("Wicked.Game.2024.1080p.WEB", 5) }; sift_judge(p, 2, "movie", "tt400", w); CHECK(!w[0] && w[1] == SIFT_TITLE, "its first part: %d %d", w[0], w[1]);
+  meta("tt501", "{\"name\":\"Kagurabachi\",\"releaseInfo\":\"2027-\"}"); Stream k[4] = { mk("[Group] Kagurabachi - 05 [1080p]", 1), mk("[Group] Kagurabachi - 05v2 (1080p)", 1), mk("[Group] Kagurabachi - 06 [1080p]", 1), mk("Kagurabachi.S01E05.1080p.WEB", 1) };
+  sift_judge(k, 4, "series", "tt501:1:5", w); CHECK(!w[0] && !w[1] && w[2] && !w[3], "by its number alone: %d %d %d %d", w[0], w[1], w[2], w[3]);
+  meta("tt502", "{\"name\":\"Wicked\",\"year\":\"2024\",\"releaseInfo\":\"2024\"}"); Stream p[2] = { mk("Wicked.Part.I.2024.1080p.WEB", 5), mk("Wicked.Game.2024.1080p.WEB", 5) }; sift_judge(p, 2, "movie", "tt502", w); CHECK(!w[0] && w[1] == SIFT_TITLE, "its first part: %d %d", w[0], w[1]);
   Sift en; memset(&en, 0, sizeof en); en.lang = 1; store_set("defaultAudioTrack", "eng"); Stream q1 = mk("Heat.1995.1080p.BluRay.x264", 9), q2 = mk("Heat.1995.1080p.ITA", 9); CHECK(sift_shows(&en, &q1, 0) && !sift_shows(&en, &q2, 0), "English, seldom said"); store_set("defaultAudioTrack", "orig"); }
 
 static Item it_(const char *type, const char *id, const char *name) { Item i; memset(&i, 0, sizeof i); snprintf(i.type, sizeof i.type, "%s", type); snprintf(i.id, sizeof i.id, "%s", id); snprintf(i.name, sizeof i.name, "%s", name); return i; }

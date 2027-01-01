@@ -10,13 +10,13 @@
 #include "core/twoseen.h"
 #include "core/watchfor.h"
 #include "core/yearlog.h"
-static int pgY; static cJSON pgObj; cJSON *sb_meta_cached(const char *t, const char *id) { (void)t; (void)id; return pgY ? &pgObj : NULL; } void sb_meta_line(const cJSON *m, char *o, size_t c) { (void)m; snprintf(o, c, "%d", pgY); } /* a title's page, when it is here */
 #include <SDL2/SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <time.h>
+static int pgY; static cJSON pgObj; cJSON *sb_meta_cached(const char *t, const char *id) { (void)t; (void)id; return pgY ? &pgObj : NULL; } void sb_meta_line(const cJSON *m, char *o, size_t c) { (void)m; snprintf(o, c, "%d", pgY); } /* a title's page, when it is here */
 Uint32 SDL_GetTicks(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (Uint32)(t.tv_sec * 1000 + t.tv_nsec / 1000000); }
 void plat_thread_background(int n) { (void)n; }
 static const char *seen = ""; int lib_item_watched(const Item *it) { return *seen && strstr(seen, it->id) != NULL; }
