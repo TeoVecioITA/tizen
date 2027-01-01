@@ -11,6 +11,7 @@
 #include "core/i18n.h"
 #include "core/keys.h"
 #include "core/taste.h"
+#include "screens/pickcard.h"
 #include "ui/gfx.h"
 #include "ui/glass.h"
 #include "ui/img.h"
@@ -46,7 +47,7 @@ static void tile_draw(const Fold *f, const char *cover, float x, float y, float 
 typedef struct { int st, tries; char id[SB_ID], art[512], mid[512]; } Cover; /* st: 0 not asked, 1 on its way, 2 had, 3 none */
 typedef struct { int sec, first, n, shape, cap; float y, w, h; } WRow;
 #define MAXR 300
-static struct { int up, sec, idx, pill, nr, ncov, flying, still; unsigned gen; FoldSec *s; int ns; int base[64]; WRow row[MAXR]; float ty[64], total; Cover *cov; Tween sy; Nudge nudge; Timer1 fade; double sigAt; float px, pw; } W; /* pill: on All catalogs */
+static struct { int up, sec, idx, pill, nr, ncov, flying, still; unsigned gen; FoldSec *s; int ns; int base[64]; WRow row[MAXR]; float ty[64], total; Cover *cov; Tween sy; Nudge nudge; Timer1 fade; double sigAt; float px, pw, qx, qw; } W; /* pill: 1 All catalogs, 2 Pick for me beside it */
 
 static int sec_shape(const FoldSec *s) { int k[3] = { 0 }; for (int i = 0; i < s->n; i++) k[s->f[i].shape == 1 ? 1 : s->f[i].shape == 2 ? 2 : 0]++; return k[1] >= k[0] && k[1] >= k[2] ? 1 : k[2] > k[0] ? 2 : 0; }
 static void wall_layout(void) {
@@ -64,7 +65,7 @@ static void on_coll(ItemList *l, int cached, void *ud) { (void)cached; uintptr_t
   if ((u >> 6) != (W.gen & 0xffffff) || i >= W.ns) { itemlist_free(l); return; }
   if (l->n || W.s[i].asked < 2) { int first = !W.s[i].n; fold_fill(&W.s[i], l); if (first) timer_start(&W.fade, 0.3f); } W.s[i].asked = 2; itemlist_free(l); wall_layout(); if (W.still) W.sec = W.idx = -1; wall_settle(); } /* (nobody has moved yet: the first tile, now that it is here) */
 static void wall_make(void) {
-  static unsigned fg; folds_refresh(); if (fg == folds_gen() && W.up) return; fg = folds_gen(); /* (made again by whoever asks first: never on with what was freed) */ W.up = 1; W.still = 1; W.gen++; W.flying = 0; W.s = folds(&W.ns); if (W.ns > 64) W.ns = 64; int n = 0;
+  static unsigned fg; folds_refresh(); if (fg == folds_gen() && W.up) return; fg = folds_gen(); /* (made again by whoever asked first: Pick for me, and the wall went on with what was freed) */ W.up = 1; W.still = 1; W.gen++; W.flying = 0; W.s = folds(&W.ns); if (W.ns > 64) W.ns = 64; int n = 0;
   for (int i = 0; i < W.ns; i++) { W.base[i] = W.s[i].kind == FS_COLL ? -1 : n; if (W.s[i].kind != FS_COLL) n += W.s[i].n; }
   free(W.cov); W.cov = calloc((size_t)(n ? n : 1), sizeof *W.cov); W.ncov = W.cov ? n : 0; wall_layout(); wall_settle();
   for (int i = 0; i < W.ns; i++) if (W.s[i].kind == FS_COLL && !W.s[i].asked) { static CatalogDef d; W.s[i].asked = 1; void *ud = (void *)(uintptr_t)(((uintptr_t)(W.gen & 0xffffff) << 6) | (uintptr_t)i);
@@ -90,7 +91,7 @@ static void wall_open(void) { int ri = row_at(W.sec, W.idx); if (ri < 0) return;
 static int wall_key(int k) {
   W.still = 0;
   int r = row_at(W.sec, W.idx);
-  if (W.pill) { if (k == K_UP) topnav_focus(); else if (k == K_DOWN) { if (r >= 0) W.pill = 0; } else if (k == K_OK) app_go(SCR_DISC, NULL, 0); else if (k == K_BACK) return 0; else nudge_start(&W.nudge, k); return 1; }
+  if (W.pill) { if (k == K_UP) topnav_focus(); else if (k == K_DOWN) { if (r >= 0) W.pill = 0; } else if (k == K_OK) { if (W.pill == 2) pickcard_open(); else app_go(SCR_DISC, NULL, 0); } else if (k == K_BACK) return 0; else if (k == K_LEFT && W.pill == 1) W.pill = 2; else if (k == K_RIGHT && W.pill == 2) W.pill = 1; else nudge_start(&W.nudge, k); return 1; }
   if (k == K_BACK) { int f = row_step(-1, 1); if (r <= f || f < 0) return 0; W.sec = W.row[f].sec; W.idx = W.row[f].first; return 1; } /* scrolled down: its top first, then the bar */
   if (r < 0) { if (k == K_UP) W.pill = 1; return 1; }
   WRow *w = &W.row[r]; int c = W.idx - w->first;
@@ -105,17 +106,17 @@ static void wall_tick(float dt) {
   if (app_now() - W.sigAt > 3) { W.sigAt = app_now(); wall_make(); } /* (an addon added or set up again elsewhere) */
   int r = row_at(W.sec, W.idx); float view = SB_H - WTOP, to = 0; if (!W.pill && r > 0) { to = W.row[r].y - 210; if (to > W.total - view + 30) to = W.total - view + 30; if (to < 0) to = 0; }
   tween_to(&W.sy, to, 0.3f, EASE_OUT); tween_tick(&W.sy, dt); timer_tick(&W.fade, dt); nudge_tick(&W.nudge, dt); covers_pump(); }
-static void wall_hit(int sec, int idx) { topNav.active = 0; W.still = 0; if (sec < 0) { W.pill = 1; return; } W.pill = 0; W.sec = sec; W.idx = idx; }
-static int wall_origin(float *x, float *y) { if (topNav.active) return 0; if (W.pill) { *x = mir(W.px, W.pw) + W.pw / 2; *y = WTOP + 24 - W.sy.v; return 1; } int r = row_at(W.sec, W.idx); if (r < 0) return 0;
+static void wall_hit(int sec, int idx) { topNav.active = 0; W.still = 0; if (sec < 0) { W.pill = -sec; return; } W.pill = 0; W.sec = sec; W.idx = idx; }
+static int wall_origin(float *x, float *y) { if (topNav.active) return 0; if (W.pill == 2) { *x = mir(W.qx, W.qw) + W.qw / 2; *y = WTOP + 24 - W.sy.v; return 1; } if (W.pill) { *x = mir(W.px, W.pw) + W.pw / 2; *y = WTOP + 24 - W.sy.v; return 1; } int r = row_at(W.sec, W.idx); if (r < 0) return 0;
   const WRow *w = &W.row[r]; *x = mir(col_x(w, W.idx - w->first), w->w) + w->w / 2; *y = WTOP + w->y - W.sy.v + w->h / 2; return 1; }
 static void wall_draw(void) {
   int rtl = app_rtl(); float fa = W.fade.on ? 1 - powf(1 - timer_x(&W.fade), 2) : 1; gfx_opacity_push(fa); gfx_clip_push(0, WTOP - 26, SB_W, SB_H - WTOP + 26);
   gfx_offset_push(nudge_x(&W.nudge), nudge_y(&W.nudge) + WTOP - W.sy.v); float a = W.sy.v - 60, b = W.sy.v + SB_H - WTOP;
-  for (int i = 0; i < W.ns; i++) if (W.ty[i] >= 0 && W.ty[i] + 60 > a && W.ty[i] < b) text_draw(T(W.s[i].title), rtl ? SB_W - X0 : X0, W.ty[i], 32, 750, WHITE_A(240), -0.3f, W.ty[i] < 1 ? VW - 420 : VW, rtl ? ALIGN_RIGHT : ALIGN_LEFT);
-  W.pw = text_width(T("All catalogs"), 24, 700, 0) + 52; W.px = X0 + VW - W.pw;
-  { const char *s = T("All catalogs"); int on = W.pill && !topNav.active; float w = W.pw, x = mir(W.px, w), y = -6; /* by the first section's title: Up from the first tiles */
+  for (int i = 0; i < W.ns; i++) if (W.ty[i] >= 0 && W.ty[i] + 60 > a && W.ty[i] < b) text_draw(T(W.s[i].title), rtl ? SB_W - X0 : X0, W.ty[i], 32, 750, WHITE_A(240), -0.3f, W.ty[i] < 1 ? VW - 760 : VW, rtl ? ALIGN_RIGHT : ALIGN_LEFT);
+  W.pw = text_width(T("All catalogs"), 24, 700, 0) + 52; W.px = X0 + VW - W.pw; W.qw = text_width(T("Pick for me"), 24, 700, 0) + 52; W.qx = W.px - 16 - W.qw;
+  for (int p = 1; p <= 2; p++) { const char *s = p == 1 ? T("All catalogs") : T("Pick for me"); int on = W.pill == p && !topNav.active; float w = p == 1 ? W.pw : W.qw, x = mir(p == 1 ? W.px : W.qx, w), y = -6; /* by the first section's title: Up from the first tiles */
     if (on) lglass_accent(x, y, w, 48, 24, 1); else { gfx_rrect(x, y, w, 48, 24, WHITE_A(20)); gfx_ring(x, y, w, 48, 24, 1, WHITE_A(34)); }
-    text_draw(s, x + w / 2, y + 24 - text_line_height(24) / 2.0f, 24, 700, on ? ACC_FG : WHITE_A(225), 0, 0, ALIGN_CENTER); hit_add(x, y, w, 48, wall_hit, NULL, -1, 0); }
+    text_draw(s, x + w / 2, y + 24 - text_line_height(24) / 2.0f, 24, 700, on ? ACC_FG : WHITE_A(225), 0, 0, ALIGN_CENTER); hit_add(x, y, w, 48, wall_hit, NULL, -p, 0); }
   int fr = topNav.active || W.pill ? -1 : row_at(W.sec, W.idx);
   for (int pass = 0; pass < 2; pass++) for (int i = 0; i < W.nr; i++) { const WRow *r = &W.row[i]; if (r->y + r->h + CAP_H < a || r->y > b) continue;
     if (!r->n) { if (!pass) for (int c = 0; c < 6; c++) ph_box(mir(col_x(r, c), r->w), r->y, r->w, r->h, CARD_R); continue; } /* (a collection on its way) */
