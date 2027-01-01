@@ -472,9 +472,10 @@ void gfx_image(GLuint tex, float x, float y, float w, float h, float r, uint32_t
   if (r > 0 && w > 4 * m && h > 4 * m && w * h > 120000.0f && (tint >> 24) == 255 && curOpac >= 0.999f) { /* (opaque only: a fading one would show the pieces' 1 px overlaps) */
     sdfFull = 1; sdfR[0] = x; sdfR[1] = y; sdfR[2] = w; sdfR[3] = h;
     float pr[4][4] = { { x, y, w, m }, { x, y + h - m, w, m }, { x, y + m, m, h - 2 * m }, { x + w - m, y + m, m, h - 2 * m } };
+    float gu = (u1 - u0) / (w * (curSx != 0 ? curSx : 1)), gv = (v1 - v0) / (h * (curSy != 0 ? curSy : 1)); /* each piece is drawn 1 px bigger all round: its part of the picture too, or what it shows is squeezed and no longer meets the next piece's */
     for (int i = 0; i < 4; i++) { float px = pr[i][0], py = pr[i][1], pw = pr[i][2], ph = pr[i][3];
       float fa = (px - x) / w, fb = (px + pw - x) / w; if (mirN) { float t = 1 - fb; fb = 1 - fa; fa = t; } /* (mirrored: a side piece lands on the other side, the picture kept its way round: it shows that side's part) */
-      quad(P_IMAGE, tex, px, py, pw, ph, r, 0, 0, 1, tint, tint, tint, tint, u0 + (u1 - u0) * fa, v0 + (v1 - v0) * (py - y) / h, u0 + (u1 - u0) * fb, v0 + (v1 - v0) * (py + ph - y) / h); }
+      quad(P_IMAGE, tex, px, py, pw, ph, r, 0, 0, 1, tint, tint, tint, tint, u0 + (u1 - u0) * fa - gu, v0 + (v1 - v0) * (py - y) / h - gv, u0 + (u1 - u0) * fb + gu, v0 + (v1 - v0) * (py + ph - y) / h + gv); }
     sdfFull = 0;
     quad(P_PLAINIMG, tex, x + m, y + m, w - 2 * m, h - 2 * m, 0, 0, 0, 0, tint, tint, tint, tint, u0 + (u1 - u0) * m / w, v0 + (v1 - v0) * m / h, u1 - (u1 - u0) * m / w, v1 - (v1 - v0) * m / h);
     return; }
