@@ -1,0 +1,8 @@
+/home/runner/work/tizen/tizen/app/tests/tsshift/test_tsshift.c: In function ‘main’:
+/home/runner/work/tizen/tizen/app/tests/tsshift/test_tsshift.c:6:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+    6 |   if (argc < 5) return 2; FILE *i = fopen(argv[1], "rb"), *o = fopen(argv[2], "wb"); if (!i || !o) return 2; TsShift t; tsshift_init(&t, atof(argv[3])); srand((unsigned)atoi(argv[4]));
+      |   ^~
+/home/runner/work/tizen/tizen/app/tests/tsshift/test_tsshift.c:6:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+    6 |   if (argc < 5) return 2; FILE *i = fopen(argv[1], "rb"), *o = fopen(argv[2], "wb"); if (!i || !o) return 2; TsShift t; tsshift_init(&t, atof(argv[3])); srand((unsigned)atoi(argv[4]));
+      |                           ^~~~
+30 delays, 0 failed

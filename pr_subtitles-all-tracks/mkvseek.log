@@ -1,0 +1,83 @@
+In file included from tests/mkvseek/test_seek.c:12:
+/home/runner/work/tizen/tizen/app/src/core/mkvsubs.c: In function ‘parse_ass_header’:
+/home/runner/work/tizen/tizen/app/src/core/mkvsubs.c:379:77: warning: ‘%s’ directive output may be truncated writing up to 1023 bytes into a region of size 64 [-Wformat-truncation=]
+  379 |     if (t[0] == '[' && tl && t[tl - 1] == ']') { snprintf(sec, sizeof sec, "%s", t); for (char *q = sec; *q; q++) *q = (char)tolower((unsigned char)*q); continue; }
+      |                                                                             ^~
+In file included from /usr/include/stdio.h:980,
+                 from /home/runner/work/tizen/tizen/app/src/core/mkvsubs.c:7:
+In function ‘snprintf’,
+    inlined from ‘parse_ass_header’ at /home/runner/work/tizen/tizen/app/src/core/mkvsubs.c:379:50:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:54:10: note: ‘__builtin_snprintf’ output between 1 and 1024 bytes into a destination of size 64
+   54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   55 |                                    __glibc_objsize (__s), __fmt,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   56 |                                    __va_arg_pack ());
+      |                                    ~~~~~~~~~~~~~~~~~
+indexed, 30199125744 virtual bytes
+[mkv] 2 tracks; subtitles: S_TEXT/UTF8 eng
+[mkv] index: at -1, second SeekHead -1, Segment end 30199125744, server size 30199125744
+[mkv] index found at the file's end (30199055175)
+[mkv] 1 text track(s), 1800 index points, 1800 video keyframes (0 without a place in their Cluster)
+  0s ready after 0.010s (11 total reads)
+  5528s ready after 1.008s (19 total reads)
+  5532s ready after 0.000s (19 total reads)
+  420s ready after 0.706s (27 total reads)
+  7196s ready after 0.302s (28 total reads)
+  160s ready after 0.403s (35 total reads)
+cluster, 30199115844 virtual bytes
+[mkv] 2 tracks; subtitles: S_TEXT/UTF8 eng
+[mkv] index: at -1, second SeekHead -1, Segment end 30199115844, server size 30199115844
+[mkv] index found at the file's end (30199055175)
+[mkv] 1 text track(s), 1800 index points, 1800 video keyframes (0 without a place in their Cluster)
+  0s ready after 0.010s (11 total reads)
+  5528s ready after 0.010s (26 total reads)
+  5532s ready after 0.000s (26 total reads)
+  420s ready after 0.020s (41 total reads)
+  7196s ready after 0.010s (47 total reads)
+  160s ready after 0.676s (50 total reads)
+video, 30199094504 virtual bytes
+[mkv] 2 tracks; subtitles: S_TEXT/UTF8 eng
+[mkv] index: at -1, second SeekHead -1, Segment end 30199094504, server size 30199094504
+[mkv] index found at the file's end (30199055175)
+/home/runner/work/tizen/tizen/app/src/core/mkvsubs.c:361:3: runtime error: null pointer passed as argument 1, which is declared to never be null
+[mkv] 1 text track(s), 0 index points, 1800 video keyframes (0 without a place in their Cluster), scanning near the playhead for the rest
+[mkv] reading near the playhead itself (0 s, up to 60 s)
+  0s ready after 0.010s (7 total reads)
+  5528s ready after 1.008s (12 total reads)
+  5532s ready after 0.000s (12 total reads)
+  7196s ready after 0.010s (15 total reads)
+  160s ready after 0.696s (20 total reads)
+none, 30199055175 virtual bytes
+[mkv] 2 tracks; subtitles: S_TEXT/UTF8 eng
+[mkv] index: at -1, second SeekHead -1, Segment end 30199055175, server size 30199055175
+[mkv] 1 text track(s), 0 index points, 0 video keyframes (0 without a place in their Cluster), scanning near the playhead for the rest
+[mkv] reading near the playhead itself (0 s, up to 60 s)
+  0s ready after 0.020s (6 total reads)
+  5528s ready after 1.008s (24 total reads)
+  5532s ready after 0.000s (24 total reads)
+  7196s ready after 1.010s (48 total reads)
+  160s ready after 0.706s (88 total reads)
+split, 30192803028 virtual bytes
+[mkv] 2 tracks; subtitles: S_TEXT/UTF8 eng
+[mkv] index: at -1, second SeekHead -1, Segment end 30192803028, server size 30192803028
+[mkv] index found at the file's end (30192763700)
+/home/runner/work/tizen/tizen/app/src/core/mkvsubs.c:361:3: runtime error: null pointer passed as argument 1, which is declared to never be null
+[mkv] 1 text track(s), 0 index points, 1800 video keyframes (0 without a place in their Cluster), scanning near the playhead for the rest
+[mkv] reading near the playhead itself (0 s, up to 60 s)
+  0s ready after 0.010s (7 total reads)
+  5528s ready after 1.007s (12 total reads)
+  5532s ready after 0.000s (12 total reads)
+  7196s ready after 0.010s (15 total reads)
+  160s ready after 0.695s (20 total reads)
+vbr, 30199055175 virtual bytes
+[mkv] 2 tracks; subtitles: S_TEXT/UTF8 eng
+[mkv] index: at -1, second SeekHead -1, Segment end 30199055175, server size 30199055175
+[mkv] 1 text track(s), 0 index points, 0 video keyframes (0 without a place in their Cluster), scanning near the playhead for the rest
+[mkv] reading near the playhead itself (0 s, up to 60 s)
+  0s ready after 0.020s (6 total reads)
+  5528s ready after 2.027s (97 total reads)
+  5532s ready after 0.010s (99 total reads)
+  7196s ready after 2.006s (190 total reads)
+  160s ready after 0.705s (222 total reads)
+0 of 6 failed 

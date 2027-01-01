@@ -1,0 +1,68 @@
+  working addon: its page, Cinemeta never asked
+[meta] series tt0000001: hosted answered its page in 0 ms
+  addon on it 4.9 s: still waited for
+[meta] series tt0000001: hosted answered its page in 0 ms
+  addon still queued (no worker yet): no rescue, however long
+[meta] series tt0000001: hosted answered its page in 0 ms
+  addon stuck 5 s: Cinemeta's page; the addon's late answer kept on disk only
+[meta] series tt0000001: the addon is slow: Cinemeta asked too
+[meta] series tt0000001: Cinemeta's page used
+[meta] series tt0000001: hosted answered its page in 0 ms
+  addon stuck, then answers before Cinemeta: the addon's
+[meta] series tt0000001: the addon is slow: Cinemeta asked too
+[meta] series tt0000001: hosted answered its page in 0 ms
+  addon stuck, Cinemeta's page, then the addon fails: Cinemeta's kept on disk (as on main)
+[meta] series tt0000001: the addon is slow: Cinemeta asked too
+[meta] series tt0000001: Cinemeta's page used
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+  eight addons, no Cinemeta in the list: never asked (as on main)
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+  addon stuck then fails, Cinemeta fails too: nothing (once), Cinemeta not asked twice
+[meta] series tt0000001: the addon is slow: Cinemeta asked too
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+  addon fails at once: Cinemeta next, as before
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+[meta] series tt0000001: cinemeta answered its page in 0 ms
+  Cinemeta in the addon list: asked in its place, never rescued against itself
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+[meta] series tt0000001: cinemeta answered its page in 0 ms
+  Cinemeta first in the list, slow: no second Cinemeta
+[meta] series tt0000001: cinemeta answered its page in 0 ms
+  a movie needs no episodes
+[meta] movie tt0000002: hosted answered its page in 0 ms
+  a movie's addon stuck: Cinemeta's
+[meta] movie tt0000002: the addon is slow: Cinemeta asked too
+[meta] movie tt0000002: Cinemeta's page used
+[meta] movie tt0000002: hosted answered nothing in 0 ms
+  a tmdb: id stuck: as before (no rescue, no TMDB, no Cinemeta)
+[meta] series tmdb:123: hosted answered an HTTP error in 0 ms
+  a series with no episodes from the addon: its page, as before
+[meta] series tt0000001: hosted answered its page in 0 ms
+  Cinemeta's rescue taken as main takes Cinemeta's last answer (whatever its id); the addon's late one on disk
+[meta] series tt0000001: the addon is slow: Cinemeta asked too
+[meta] series tt0000001: Cinemeta's page used
+[meta] series tt0000001: hosted answered its page in 0 ms
+  an id that is neither: as before
+[meta] series kitsu:1: hosted answered an HTTP error in 0 ms
+[meta] channel tt0000003: hosted answered nothing in 0 ms
+  a disk copy: shown at once, refreshed, never rescued
+[meta] series tt0000001: hosted answered its page in 0 ms
+  a disk copy younger than the addon's cacheMaxAge: no request
+  an addon with a query after its address: the meta request carries it (#107)
+[meta] series tt0000001: the addon is slow: Cinemeta asked too
+[meta] series tt0000001: hosted answered its page in 0 ms
+  two pages asking at once: each answered once
+[meta] series tt0000001: the addon is slow: Cinemeta asked too
+[meta] series tt0000001: the addon is slow: Cinemeta asked too
+[meta] series tt0000001: Cinemeta's page used
+[meta] series tt0000001: Cinemeta's page used
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+[meta] series tt0000001: hosted answered an HTTP error in 0 ms
+metarescue: 21 cases passed

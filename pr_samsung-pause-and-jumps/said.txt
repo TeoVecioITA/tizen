@@ -1,0 +1,1 @@
+/home/runner/work/tizen/tizen/app/src/core/traktwatch.c:2:9: warning: '_DEFAULT_SOURCE' macro redefined [-Wmacro-redefined]
