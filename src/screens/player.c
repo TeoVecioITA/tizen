@@ -3196,7 +3196,7 @@ static void kids_on_age(const Rating *r, void *ud) { if ((unsigned)(uintptr_t)ud
 static void kids_check(void) { kidsSess++; kidsBlock = 0; kidsR = kidsG = -2; if (!kids_on() || !strcmp(P.type, "other") || strncmp(P.id, "tt", 2)) return;
   parental_get(P.id, kids_on_pg, (void *)(uintptr_t)kidsSess); rating_get(P.type, P.id, kids_on_age, (void *)(uintptr_t)kidsSess); }
 static void kids_tick(void) { if (!kidsBlock || !P.open || P.closing) return; kidsBlock = 0; kidsSess++; video_pause(); close_player(0, 0);
-  char a[8]; snprintf(a, sizeof a, "%d", kidsAge); toast(T1("Not for a Kids profile: {age}+", "age", a), 3500, NULL); }
+  char a[8]; snprintf(a, sizeof a, "%d", kidsAge); toast_warn(T1("Not for a Kids profile: {age}+", "age", a), 3500); }
 void player_tick(float dt) {
   speed_tick(); taste_watch_tick(dt); kids_tick(); time_tick(); still_run(dt); cards_run(dt); zoom_tick(); tl_tick(); /* (never away from here while it closes: close_step, below, is what lets the film go, and the hub and the phone need this with no film too) */
   if (awayHold && (!P.open || P.closing)) awayHold = 0;

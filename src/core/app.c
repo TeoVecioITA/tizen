@@ -291,9 +291,11 @@ static int has_ci(const char *s, const char *w) { size_t n = strlen(w); for (; *
 static int toast_kind_of(const char *m) {
   size_t n = strlen(m); if ((n >= 3 && !strcmp(m + n - 3, "\xe2\x80\xa6")) || (n >= 3 && !strcmp(m + n - 3, "..."))) return TK_WORK;
   const char *en = i18n_key_of(m); if (en) m = en;
-  static const char *er[] = { "fail", "could not", "couldn", "unavailable", "no trailer", "no embedded", "needs a", "error", "nothing to" };
+  static const char *er[] = { "fail", "could not", "couldn", "unavailable", "no trailer", "no embedded", "needs a", "error", "nothing ", "there is no", "isn't", "isn\xe2\x80\x99t", "can't", "can\xe2\x80\x99t", "doesn't", "not found", "not reachable",
+    "too many", "too heavy", "a lock", "another device", "is empty" }; /* (what went wrong, what there isn't, what can't be) */
+  if ((!strncasecmp(m, "no ", 3) && strncasecmp(m, "no longer", 9)) || !strncasecmp(m, "not ", 4)) return TK_ERR;
   static const char *ok[] = { "updated", "signed in", "in english", "in your language", "latest version", "synced", "saved" };
-  for (int i = 0; i < 9; i++) if (has_ci(m, er[i])) return TK_ERR;
+  for (size_t i = 0; i < sizeof er / sizeof *er; i++) if (has_ci(m, er[i])) return TK_ERR;
   if (has_ci(m, "phone")) return TK_PHONE; /* (a phone connected, gone, or its settings: the phone's own mark, never a plain card; a failure still says failure) */
   for (int i = 0; i < 7; i++) if (has_ci(m, ok[i])) return TK_OK;
   return TK_NONE;
@@ -304,8 +306,9 @@ void toast(const char *msg, int ms, const char *key) {
   snprintf(toastMsg, sizeof toastMsg, "%s", msg); snprintf(toastKey, sizeof toastKey, "%s", key ? key : ""); toastKind = key && *key ? TK_NONE : toast_kind_of(msg);
   toastUntil = NOW + (ms > 0 ? ms : 2600) / 1000.0; if (!toastOn) { toastOn = 1; tween_to(&toastA, 1, 0.4f, EASE_CSS_EASE); }
 }
+void toast_warn(const char *msg, int ms) { toast(msg, ms, NULL); toastKind = TK_ERR; } /* (one whose words don't tell by themselves) */
 /* notices (one style everywhere): an opaque card, bottom centre; it comes up from below and goes back down (a calm
-   'ease': a notice is read, not chased); a leading mark says what it is (working, done, failed); a key badge in the
+   'ease': a notice is read, not chased); a leading mark says what it is (working, done; what went wrong: a red card with the warning sign); a key badge in the
    keycap style of the hints */
 static void toast_tick(float dt) { tween_tick(&toastA, dt); timer_tick(&toastNew, dt); if (toastOn && NOW >= toastUntil) { toastOn = 0; tween_to(&toastA, 0, 0.3f, EASE_CSS_EASE); } }
 static void toast_draw(void) {
@@ -317,13 +320,13 @@ static void toast_draw(void) {
   { extern int welcome_is_open(void), supportcard_covers(void), crashcard_covers(void); if (welcome_is_open() || supportcard_covers() || crashcard_covers()) y -= 92; } /* (with the guide or the support card up, fading in too: above their footer of hints, never on it) */
   gfx_opacity_push(a);
   gfx_shadow(x, y + 16, w, h, 18, 40, BLACK_A(115));
-  gfx_rrect(x, y, w, h, 18, RGB(0x1f, 0x1c, 0x28)); gfx_ring(x, y, w, h, 18, 1, WHITE_A(15));
+  int bad = toastKind == TK_ERR; gfx_rrect(x, y, w, h, 18, bad ? RGB(0xb4, 0x23, 0x2c) : RGB(0x1f, 0x1c, 0x28)); gfx_ring(x, y, w, h, 18, bad ? 2 : 1, bad ? RGBA(255, 140, 140, 120) : WHITE_A(15));
   float cx = rtl ? x + w - 28 : x + 28; /* the pen: left to right, or right to left */
   if (toastKind) { float ix = rtl ? cx + 6 - 26 : cx - 6, iy = y + h / 2 - 13;
     if (toastKind == TK_WORK) { /* a faint ring whose top quarter turns */
       gfx_ring(ix, iy, 26, 26, 13, 3, WHITE_A(41)); float a0 = fmodf((float)NOW / 0.8f, 1) * 360;
       for (int k = 0; k <= 12; k++) { float an = (a0 + k * 7.5f - 45) * (float)M_PI / 180; gfx_circle(ix + 13 + 11.5f * sinf(an), iy + 13 - 11.5f * cosf(an), 1.5f, ACC3); } }
-    else if (toastKind == TK_ERR) { gfx_circle(ix + 13, iy + 13, 13, RGBA(239, 143, 138, 46)); gfx_rrect(ix + 11, iy + 6, 4, 9, 2, RGB(0xef, 0x8f, 0x8a)); gfx_rrect(ix + 11, iy + 17, 4, 4, 2, RGB(0xef, 0x8f, 0x8a)); }
+    else if (bad) icon_draw("warn", ix - 4, iy - 5, 34, RGB(0xff, 0xd5, 0x4a));
     else if (toastKind == TK_PHONE) { gfx_circle(ix + 13, iy + 13, 13, ACC); icon_draw("g_phone", ix + 5, iy + 5, 16, ACC_FG); }
     else { gfx_circle(ix + 13, iy + 13, 13, ACC); icon_draw("check", ix + 4, iy + 4, 18, ACC_FG); }
     cx += rtl ? -kindW : kindW; }
@@ -334,7 +337,7 @@ static void toast_draw(void) {
     gfx_rrect(kx, y + h / 2 - kh / 2, kw, kh, 9, WHITE_A(31)); text_draw(toastKey, kx + kw / 2, y + h / 2 - text_line_height(21) / 2.0f, 21, 600, WHITE_A(235), 0, 0, ALIGN_CENTER); cx += rtl ? -keyW : keyW; }
   float na = toastNew.on ? ease_apply(EASE_CSS_EASE, timer_x(&toastNew)) : 1; if (na < 1) gfx_opacity_push(na); /* a new message over an old one: the words fade in, the card stays */
   text_draw(toastMsg, cx, y + h / 2 - text_line_height(26) / 2.0f, 26, 600,
- WHITE_A(240), -0.1f, 0, rtl ? ALIGN_RIGHT : ALIGN_LEFT);
+ WHITE_A(bad ? 255 : 240), -0.1f, 0, rtl ? ALIGN_RIGHT : ALIGN_LEFT);
   if (na < 1) gfx_opacity_pop();
   gfx_opacity_pop();
 }

@@ -151,7 +151,7 @@ void app_pointer_wheel(float dx, float dy);
 void app_pointer_system(int show);                /* the TV showed / hid its cursor */
 
 /* ---- toast / notices ---- */
-void toast(const char *msg, int ms, const char *key);
+void toast(const char *msg, int ms, const char *key); void toast_warn(const char *msg, int ms); /* the red one, with the warning sign: toast() picks it by itself from the app's own words */
 void exit_ask(void);
 void app_quit(void);
 int  app_quitting(void);
