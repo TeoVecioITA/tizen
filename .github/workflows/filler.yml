@@ -1,0 +1,40 @@
+# The anime episodes outside the story (filler) or telling it again (recap), made again every week with nobody's help (tools/filler/build.mjs)
+# and kept in the branch filler, where the app reads it. One that fails changes nothing: the last list stays.
+name: Filler
+on:
+  schedule:
+    - cron: "17 5 * * 4"
+    - cron: "17 5 * * 5"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/filler.yml", "tools/filler/**"]
+permissions:
+  contents: write
+  actions: write
+concurrency: filler
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Kept on (GitHub turns off the schedule of a fork, and of a repository nothing happens in)
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/filler.yml/enable"
+      - uses: actions/checkout@v4
+      - name: The last list
+        run: |
+          git config --global user.name "github-actions[bot]"; git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin filler; then git fetch -q --depth 1 origin filler && git worktree add -q list FETCH_HEAD
+          else git worktree add -q --detach list && git -C list checkout -q --orphan first && git -C list rm -rfq .; fi
+          age=$(( ( $(date +%s) - $(cat list/updated 2>/dev/null || echo 0) ) / 86400 )); echo "$age days old"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$age" -lt 3 ]; then echo "FRESH=1" >> "$GITHUB_ENV"; fi
+      - name: This week's
+        if: ${{ !env.FRESH }}
+        run: node tools/filler/test.mjs && node tools/filler/build.mjs new.json
+      - name: Sent out
+        if: ${{ !env.FRESH }}
+        run: |
+          mkdir -p list; cp new.json list/v1.json; date +%s > list/updated
+          cd list; git add -A; git commit -qm "Filler, $(date -u +%F)"; git push -q origin HEAD:refs/heads/filler
