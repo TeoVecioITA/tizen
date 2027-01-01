@@ -1,0 +1,12 @@
+/home/runner/work/tizen/tizen/app/src/screens/epcard.c:43:51: runtime error: left shift of 170 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/epcard.c:43:159: runtime error: left shift of 130 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/epcard.c:43:202: runtime error: left shift of 246 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/epcard.c:44:96: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/epcard.c:47:148: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/epcard.c:49:88: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/epcard.c:49:256: runtime error: left shift of 200 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/ui/btnrow.c:26:81: runtime error: left shift of 240 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/epcard.c:55:300: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/epcard.c:56:98: runtime error: left shift of 210 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/epcard.c:53:107: runtime error: left shift of 150 by 24 places cannot be represented in type 'int'
+591 checks, 0 failed

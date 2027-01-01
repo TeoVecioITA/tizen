@@ -1,0 +1,14 @@
+[lib] marked watched: the show waits at tt9:1:2
+[lib] marked watched: the show waits at tt9:2:1
+[again] from the beginning, the marks kept
+[lib] marked watched: the show waits at tt9:1:2
+[again] stopped: back to where it was
+[lib] marked watched: the show waits at tt9:2:2
+[lib] marked watched: nothing next out, out of Continue Watching
+[again] from the beginning, the marks kept
+[lib] marked watched: the show waits at tt9:2:1
+[lib] marked watched: the show waits at tt9:2:2
+[lib] marked watched: nothing next out, out of Continue Watching
+[again] over: seen from beginning to end
+[again] from the beginning, the marks kept
+24 checks, 0 failed

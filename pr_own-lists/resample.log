@@ -1,0 +1,1 @@
+PASS bilinear, premultiplied-alpha, 200 byte-for-byte shrink regressions, mixed-scale, crop and bounds

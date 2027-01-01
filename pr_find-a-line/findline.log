@@ -1,0 +1,12 @@
+57 checks, 0 failed
+/home/runner/work/tizen/tizen/app/src/screens/findcard.c:40:159: runtime error: left shift of 130 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/findcard.c:40:202: runtime error: left shift of 244 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/findcard.c:41:52: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/findcard.c:41:170: runtime error: left shift of 170 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/ui/osk.c:46:120: runtime error: left shift of 219 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/findcard.c:47:76: runtime error: left shift of 200 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/findcard.c:42:254: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/findcard.c:46:165: runtime error: left shift of 150 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/findcard.c:49:178: runtime error: left shift of 235 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/findcard.c:51:256: runtime error: left shift of 150 by 24 places cannot be represented in type 'int'
+4088 checks, 0 failed
