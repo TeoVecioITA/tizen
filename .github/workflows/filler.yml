@@ -1,4 +1,4 @@
-# The anime episodes outside the story (filler) or telling it again (recap), made again every week with nobody's help (tools/filler/build.mjs)
+# The anime episodes outside the story (filler), made again every week with nobody's help (tools/filler/build.mjs)
 # and kept in the branch filler, where the app reads it. One that fails changes nothing: the last list stays.
 name: Filler
 on:
@@ -16,7 +16,7 @@ concurrency: filler
 jobs:
   list:
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 25
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
