@@ -23,7 +23,7 @@ A new film is often only a cinema recording for weeks. Instead of looking again 
 - It needs at least one addon that gives sources. Up to 30 films, kept on this TV for each profile.
 - What is a good source is read from its name, so a badly named one can be missed or taken by mistake. That is why it waits for two.
 - The row is only found when the app is open: there is no notice while the TV is used for something else.
-- `cwmenu.c`, `homeslots.c` and `board.c` are also changed by `pr/own-lists` and `pr/night-in-a-row`, at the same lines: taking more than one of them needs a small merge by hand.
+- `cwmenu.c`, `homeslots.c` and `board.c` are also changed by the request "Lists of one's own, each a row on Home" and the request "A night in a row: films and episodes one after the other", at the same lines: taking more than one of them needs a small merge by hand.
 
 **Testing**
 

@@ -24,7 +24,7 @@ The Library is one big pile. This lets people keep small groups of titles ("To w
 - Up to 8 lists of 100 titles for each profile; past 100 the oldest title goes out.
 - The lists stay on this TV: they are not in the Stremio account and do not follow a profile to another device.
 - No network requests of its own: what a card needs (name, poster) is saved with the title.
-- `cwmenu.c`, `homeslots.c` and `board.c` are also changed by `pr/tell-me-when` and `pr/night-in-a-row`, at the same lines: taking more than one of them needs a small merge by hand.
+- `cwmenu.c`, `homeslots.c` and `board.c` are also changed by the request "Tell me when a film can be watched" and the request "A night in a row: films and episodes one after the other", at the same lines: taking more than one of them needs a small merge by hand.
 
 **Testing**
 

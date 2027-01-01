@@ -15,7 +15,7 @@
 - `src/screens/pickcard.c`, `pickcard.h`: the card. `src/screens/folders.c`: the pill that opens it.
 
 **Worth knowing**
-- Built on https://github.com/stremio-origin/tizen/pull/55: only the last commit is new here. It does not need `pr/platform-tiles`; the two touch the same lines of `src/screens/folders.c`, so the second one merged needs a small hand.
+- Built on https://github.com/stremio-origin/tizen/pull/55: only the last commit is new here. It does not need https://github.com/stremio-origin/tizen/pull/59; the two touch the same lines of `src/screens/folders.c`, so the second one merged needs a small hand.
 - Network: after "Find one" it reads pages of the installed genre catalogs and of Cinemeta's best rated. When a title does not say how long it is, its page is asked too, 16 titles at most for a search. Nothing is asked until then.
 - When nothing answers, it says "Nothing for these choices. Try more time, or another genre."
 - Any other profile of the account can be chosen as the second person, whoever it belongs to.
