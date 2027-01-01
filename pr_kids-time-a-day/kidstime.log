@@ -1,0 +1,10 @@
+11 checks, 0 failed
+/home/runner/work/tizen/tizen/app/src/screens/limitcard.c:35:51: runtime error: left shift of 185 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/limitcard.c:35:157: runtime error: left shift of 130 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/limitcard.c:35:198: runtime error: left shift of 246 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/limitcard.c:32:175: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/limitcard.c:29:200: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/limitcard.c:37:68: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/limitcard.c:37:163: runtime error: left shift of 200 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/ui/btnrow.c:30:95: runtime error: left shift of 240 by 24 places cannot be represented in type 'int'
+238 checks, 0 failed
