@@ -1,0 +1,22 @@
+tests/supcard/test.c: In function ‘main’:
+tests/supcard/test.c:27:3: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+   27 |   for (int i = 0; i < 9; i++) supc_start(&S, 0); CHECK(!supc_due(&S), "closed at start 8: not due 9 starts later");
+      |   ^~~
+tests/supcard/test.c:12:24: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+   12 | #define CHECK(c, what) do { if (!(c)) { fails++; printf("FAIL: %s\n", what); } } while (0)
+      |                        ^~
+tests/supcard/test.c:27:50: note: in expansion of macro ‘CHECK’
+   27 |   for (int i = 0; i < 9; i++) supc_start(&S, 0); CHECK(!supc_due(&S), "closed at start 8: not due 9 starts later");
+      |                                                  ^~~~~
+tests/supcard/test.c:32:3: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+   32 |   for (int i = 6; i <= 400; i++) supc_start(&S, 0); CHECK(!supc_due(&S), "Don't show again lasts (to start 400)");
+      |   ^~~
+tests/supcard/test.c:12:24: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+   12 | #define CHECK(c, what) do { if (!(c)) { fails++; printf("FAIL: %s\n", what); } } while (0)
+      |                        ^~
+tests/supcard/test.c:32:53: note: in expansion of macro ‘CHECK’
+   32 |   for (int i = 6; i <= 400; i++) supc_start(&S, 0); CHECK(!supc_due(&S), "Don't show again lasts (to start 400)");
+      |                                                     ^~~~~
+due at starts: 5 15 45 95 195 295 395 495 595 695 795 895
+supcard: all passed
+fit: no Mac build, skipped
