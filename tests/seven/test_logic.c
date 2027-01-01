@@ -51,7 +51,7 @@ static void t_filler(void) {
 static void (*part)(StreamGroup *, int, void *); static void (*done)(int, void *); static void *sud; static int probes; static char probed[40];
 static void S(Stream *s, const char *t) { memset(s, 0, sizeof *s); snprintf(s->title, sizeof s->title, "%s", t); }
 static void hand(Stream *s, void *ud) { StreamGroup g; memset(&g, 0, sizeof g); g.n = 2; g.items = malloc(2 * sizeof *s); memcpy(g.items, s, 2 * sizeof *s); part(&g, 0, ud); } /* (given away, as the app does) */
-static int changedN, toldN; static void changed(void) { changedN++; } static void tell(const char *n) { toldN += !strcmp(n, "Un film"); }
+static int changedN, toldN; static void changed(void) { changedN++; } static void tell(const Item *f) { toldN += !strcmp(f->name, "Un film") && !strcmp(f->id, "tt9") && !strcmp(f->type, "movie"); }
 unsigned sb_streams(const char *, const char *, StreamPartCb, StreamDoneCb, void *);
 static void t_watch(void) {
   Stream *s = calloc(4, sizeof *s); static const struct { const char *t; int ok; } N[] = { { "Film.2027.1080p.WEB-DL.H264", 1 }, { "Film 2160p BluRay REMUX", 1 }, { "Film.2026.720p.WEBRip", 1 }, { "Film 2027 1080p HDTS", 0 }, { "Film.1080p.TELESYNC.x264", 0 }, { "Film.2027.CAM.1080p.WEB", 0 }, { "Film 1080p", 0 }, { "Film WEB-DL", 0 }, { "Camelot 1080p BluRay", 1 }, { "", 0 } }; for (size_t i = 0; i < sizeof N / sizeof *N; i++) { S(s, N[i].t); CHECK(watchfor_good(s) == N[i].ok, "%s", N[i].t); }

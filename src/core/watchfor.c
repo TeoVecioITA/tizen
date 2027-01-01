@@ -26,14 +26,16 @@ int watchfor_good(const Stream *s) {
 static void on_part(StreamGroup *g, int i, void *ud) { (void)i; if (!g) return; if ((unsigned)(uintptr_t)ud == tok && out_) for (int k = 0; k < g->n; k++) good += watchfor_good(&g->items[k]); free(g->items); g->items = NULL; g->n = 0; } /* (the list is the callback's to free) */
 static void on_done(int total, void *ud) { if ((unsigned)(uintptr_t)ud != tok || !out_) return; out_ = total < 0 ? 3 : 2; }
 static int by_new(const void *a, const void *b) { double x = ((const Item *)a)->airAt, y = ((const Item *)b)->airAt; return x > y ? -1 : x < y; }
+static void item_of(const cJSON *e, Item *it) { memset(it, 0, sizeof *it); snprintf(it->id, sizeof it->id, "%s", e->string); snprintf(it->type, sizeof it->type, "movie");
+  snprintf(it->name, sizeof it->name, "%s", js_str(e, "name", "")); snprintf(it->poster, sizeof it->poster, "%s", js_str(e, "poster", "")); snprintf(it->background, sizeof it->background, "%s", js_str(e, "bg", "")); snprintf(it->logo, sizeof it->logo, "%s", js_str(e, "logo", "")); snprintf(it->metaLine, sizeof it->metaLine, "%s", js_str(e, "meta", "")); }
 int watchfor_items(ItemList *o) {
   memset(o, 0, sizeof *o); const cJSON *n = store_node(NODE), *e; int m = cJSON_IsObject(n) ? cJSON_GetArraySize(n) : 0; if (!m || !(o->items = calloc((size_t)m, sizeof(Item)))) return 0;
-  cJSON_ArrayForEach(e, n) { double ok = js_num(e, "ok", 0); if (ok <= 0 || o->n >= m) continue; Item *it = &o->items[o->n]; memset(it, 0, sizeof *it); snprintf(it->id, sizeof it->id, "%s", e->string); snprintf(it->type, sizeof it->type, "movie"); if (lib_item_watched(it)) continue;
-    snprintf(it->name, sizeof it->name, "%s", js_str(e, "name", "")); snprintf(it->poster, sizeof it->poster, "%s", js_str(e, "poster", "")); snprintf(it->background, sizeof it->background, "%s", js_str(e, "bg", "")); snprintf(it->logo, sizeof it->logo, "%s", js_str(e, "logo", "")); snprintf(it->metaLine, sizeof it->metaLine, "%s", js_str(e, "meta", "")); it->airAt = ok; o->n++; }
+  cJSON_ArrayForEach(e, n) { double ok = js_num(e, "ok", 0); if (ok <= 0 || o->n >= m) continue; Item *it = &o->items[o->n]; item_of(e, it); if (lib_item_watched(it)) continue;
+     it->airAt = ok; o->n++; }
   if (!o->n) { free(o->items); o->items = NULL; return 0; } qsort(o->items, (size_t)o->n, sizeof(Item), by_new); for (int i = 0; i < o->n; i++) o->items[i].airAt = 0; o->total = o->n; return o->n; }
-void watchfor_tick(double now, int quiet, void (*changed)(void), void (*tell)(const char *)) {
+void watchfor_tick(double now, int quiet, void (*changed)(void), void (*tell)(const Item *)) {
   if (out_) { cJSON *e = of(outId); if (!e) { out_ = 0; tok++; return; } if (out_ == 1 && good < WATCHFOR_NEED && now - outAt < 45 && now >= outAt) return;
-    int found = good >= WATCHFOR_NEED; out_ = 0; tok++; if (found) num(e, "ok", now); num(e, "chk", now); fprintf(stderr, "[watchfor] %d good sources\n", good); char name[256]; snprintf(name, sizeof name, "%s", js_str(e, "name", "")); store_set_node(NODE, store_node(NODE)); if (found) { if (changed) changed(); if (tell) tell(name); } return; }
+    int found = good >= WATCHFOR_NEED; out_ = 0; tok++; if (found) num(e, "ok", now); num(e, "chk", now); fprintf(stderr, "[watchfor] %d good sources\n", good); Item f; item_of(e, &f); store_set_node(NODE, store_node(NODE)); if (found) { if (changed) changed(); if (tell) tell(&f); } return; }
   static double lookAt; if (!quiet || (now >= lookAt && now - lookAt < 5)) return; lookAt = now; cJSON *n = store_node(NODE), *e, *who = NULL; if (!cJSON_IsObject(n)) return; double old = now;
   for (e = n->child; e;) { cJSON *nx = e->next; Item it; memset(&it, 0, sizeof it); snprintf(it.id, sizeof it.id, "%s", e->string); snprintf(it.type, sizeof it.type, "movie"); if (js_num(e, "ok", 0) > 0 && lib_item_watched(&it)) { cJSON_Delete(cJSON_DetachItemViaPointer(n, e)); store_set_node(NODE, n); if (changed) changed(); return; } /* (watched: no longer waited for) */
     double c = js_num(e, "chk", 0); if (c > now) c = 0; if (js_num(e, "ok", 0) <= 0 && now - c >= WATCHFOR_EVERY && c < old) { old = c; who = e; } e = nx; }
