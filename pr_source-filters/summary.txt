@@ -1,0 +1,22 @@
+ok    addonq  1 s
+ok    audorig  0 s
+--    best  (needs the Mac preview, or a file given by hand)
+--    dts  (needs the Mac preview, or a file given by hand)
+--    face  (needs the Mac preview, or a file given by hand)
+ok    forced  4 s
+ok    homeslots  1 s
+ok    metarescue  0 s
+--    picsubs  (needs the Mac preview, or a file given by hand)
+ok    profiles  26 s
+ok    proftrakt  3 s
+--    reports  (needs the Mac preview, or a file given by hand)
+ok    resample  1 s
+ok    sbx  2 s
+ok    scrobble  1 s
+ok    srcfilters  4 s
+ok    ssreq  0 s
+ok    supcard  0 s
+ok    taste  3 s
+ok    traktrows  1 s
+ok    traktwatch  1 s
+ok    waitlines  1 s
