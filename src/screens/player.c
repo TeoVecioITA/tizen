@@ -1635,7 +1635,7 @@ static void still_show(void) {
 static void still_note(void) { stillDue = 0; if ((P.next.has || night_on()) && still_ask(now_(), now_() - app_idle())) { stillDue = now_(); snprintf(stillVid, sizeof stillVid, "%s", P.vid); } }
 static void still_due(void) { if (!stillDue) return; double n = now_();
   if (!P.open || P.closing || app_idle() < n - stillDue - 0.2 || n - stillDue > 300) { stillDue = 0; return; } /* (somebody there after all, or it never started) */
-  if (!P.live || P.ended || P.mode || !P.liveT0 || n - P.liveT0 < 0.4 || !strcmp(P.vid, stillVid) || video_state() != VID_PLAYING || video_settling()) return;
+  if (!P.live || P.ended || P.mode || !P.liveT0 || n - P.liveT0 < 0.4 || !strcmp(P.vid, stillVid) || video_state() != VID_PLAYING || video_settling() || video_time() < 0.1) return; /* (its place then is not 0: at 0 the series would leave Continue Watching) */
   stillDue = 0; still_show(); }
 static void still_done(int r) { if (r == STILL_NONE) return; still_close(); P.mode = 0; if (r == STILL_GO) play_on(); else close_player(0, 0); }
 static void still_run(float dt) { still_due(); int r = still_tick(dt, now_()); if (P.mode != 8) { if (still_on()) still_close(); return; } /* (another film started from the phone) */
