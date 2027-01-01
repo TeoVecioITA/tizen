@@ -113,7 +113,6 @@ static void poster(const CalEnt *e, float x, float y, float w, float h, float r,
 static void day_focus(int d, int b) { (void)b; topNav.active = 0; if (d != C.sd || C.mode) { C.mode = 0; select_day(C.vy, C.vm, d); } }
 static void day_act(int d, int b) { day_focus(d, b); key(K_OK); }
 static void row_focus(int i, int b) { (void)b; topNav.active = 0; C.mode = 1; C.li = i; }
-static void row_act(int i, int b) { row_focus(i, b); key(K_OK); }
 static void arrow_focus(int dir, int b) { (void)dir; (void)b; }
 static void arrow_act(int dir, int b) { (void)b; topNav.active = 0; C.mode = 0; move_month(dir); }
 /* over the picked day: the first episode still to come of all, and how long until it is out */
@@ -179,7 +178,7 @@ static void draw(void) {
     else if (in[0]) text_draw(in, tx2, yy + 72, 20, 700, inC, 0, PW - pw - 24, al);
     text_draw(e->name, tx2, yy, 28, 800, WHITE_A(255), -0.2f, PW - pw - 24, al);
     text_draw(e->sub, tx2, yy + 38, 22, 500, WHITE_A(190), 0, PW - pw - 24, al);
-    hit_add(lx - 10, ry - 8, PW + 20, RH - 6, row_focus, row_act, i, 0);
+    hit_add(lx - 10, ry - 8, PW + 20, RH - 6, row_focus, NULL, i, 0); /* (a click is OK: held, the title's menu) */
   }
   if (listF) gfx_offset_pop();
   gfx_clip_pop();

@@ -152,6 +152,7 @@ static void run_script(const char *script, int frame) {
   for (char *tok = strtok(buf, ","); tok; tok = strtok(NULL, ",")) { int f = atoi(tok); char *c = strchr(tok, ':'); if (!c) continue;
     if (f == frame && !strncmp(c + 1, "move ", 5)) { float x, y; if (sscanf(c + 6, "%f %f", &x, &y) == 2) app_pointer_move(x, y); continue; } /* "300:move 400 600", "320:click 400 600", "340:wheel -1" */
     if (f == frame && !strncmp(c + 1, "click ", 6)) { float x, y; if (sscanf(c + 7, "%f %f", &x, &y) == 2) { app_pointer_button(1, x, y); app_pointer_button(0, x, y); } continue; }
+    if (f == frame && (!strncmp(c + 1, "press ", 6) || !strncmp(c + 1, "release ", 8))) { float x, y; int dn = c[1] == 'p'; if (sscanf(c + (dn ? 7 : 9), "%f %f", &x, &y) == 2) app_pointer_button(dn, x, y); continue; } /* (a held click) */
     if (f == frame && !strncmp(c + 1, "wheel ", 6)) { app_pointer_wheel(0, (float)atof(c + 7)); continue; }
     if (f == frame && !strcmp(c + 1, "hub")) { extern void hub_open(int, const char *); hub_open(0, NULL); continue; } /* "200:hub": All channels opened as from Home */
     if (f == frame) { if (!strcmp(c + 1, "okdown")) app_key(K_OK, 1, 0); else if (!strcmp(c + 1, "okup")) app_key(K_OK, 0, 0); else { int k = script_key(c + 1); if (k) { app_key(k, 1, 0); app_key(k, 0, 0); } } } /* (okdown/okup: a held OK, for the holds) */
@@ -398,6 +399,7 @@ int main(int argc, char **argv) {
       if (!strncmp(o, "detail:", 7)) { const char *c = strchr(o + 7, ':'); if (c) { snprintf(dp.it.type, sizeof dp.it.type, "%.*s", (int)(c - o - 7), o + 7); snprintf(dp.it.id, sizeof dp.it.id, "%s", c + 1); app_go(SCR_DETAIL, &dp, 0); } }
       else if (!strncmp(o, "coll:", 5)) { snprintf(dp.it.type, sizeof dp.it.type, "collection"); snprintf(dp.it.id, sizeof dp.it.id, "%s", o); app_go(SCR_SIM, &dp, 0); }
       else if (!strcmp(o, "lib")) app_go(SCR_LIB, NULL, 0);
+      else if (!strcmp(o, "whos")) { extern void whos_open(int manage); whos_open(0); }
       else if (!strcmp(o, "logs")) { extern void logcard_show(void); logcard_show(); } /* (the Share logs card) */
       else if (!strncmp(o, "settings:", 9)) { extern void settings_dev_open(const char *spec); app_go(SCR_SET, NULL, 0); settings_dev_open(o + 9); }
       else if (!strncmp(o, "search:", 7)) { extern void search_dev_query(const char *q); app_go(SCR_SEARCH, NULL, 0); search_dev_query(o + 7); }
