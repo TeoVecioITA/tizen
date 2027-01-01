@@ -18,7 +18,6 @@ void linecard_close(void) { if (!C.on) return; C.on = 0; tween_to(&C.a, 0, 0.18f
 int linecard_on(void) { return C.on; }
 int linecard_ptr(float x, float y, int down) { if (!C.on || !down || y < C.y || y > C.y + C.h || x < SB_W / 2 - LW / 2 || x > SB_W / 2 + LW / 2) return 0; int right = x > SB_W / 2; return right != app_rtl() ? 1 : -1; }
 void linecard_tick(float dt) { tween_tick(&C.a, dt); nudge_tick(&C.nudge, dt); }
-float linecard_h(void) { return C.h; }
 void linecard_draw(void) {
   float a = C.a.v; if (a <= 0.004f) return; int rtl = app_rtl(); const char *t = C.what == LINECARD_WAIT ? T("Reading the subtitles\xe2\x80\xa6") : C.what == LINECARD_NO ? T("No subtitles to go through") : C.t[0] ? C.t : "\xe2\x80\xa6";
   float tw = LW - 2 * PAD; int nl = text_wrap_count(t, tw, 3, 34, 650, 0); if (nl < 1) nl = 1; float h = 30 + 34 + 14 + nl * LH + 22 + 40 + 22, x = SB_W / 2 - LW / 2, y = 54 - 24 * (1 - a); C.y = y; C.h = h;

@@ -156,7 +156,7 @@ static struct {
   Mo in, artA, ttlA, ttlX, ttlY, barA, barY, btnA, btnY, topR, topY, dim, dimT, vig, pzA, bufA, lnA, skA, skS, knA, prA, prY, prB, subB, ccS, pgA, pgY, pwA, pwF;
   struct { ParGuide g; int age, certAge, guideIn, certIn, asked; unsigned sess; double at, askAt; char cert[24], desc[120]; } pg; /* the viewer notice: an age and what for, as the picture comes, gone in 5 s */
   Mo posA; double posAt; int styK; /* the subtitle style card (mode 5): its showing, when the value last changed, which one (0 position, 1 size, 2 colour, 3 background, 4 brightness) */
-  Mo dlyA, dlyR; int dlyF, dlyAud; Mo s2Y; int s2Done; /* the second language's height; looked for already */ double dlyAt; /* the delay card (mode 4): its showing, its focus ring's place, the focused button, when the value last changed */
+  Mo dlyA, dlyR; int dlyF, dlyAud; Mo s2Y; int s2Done; /* how far above the usual lines' foot the second language is; looked for already */ double dlyAt; /* the delay card (mode 4): its showing, its focus ring's place, the focused button, when the value last changed */
   double hideAt; int osd;
   /* the info chips: kept per place, each with its own entrance */
   struct { char t[100], old[100]; const char *icon; int bold, sep; double at, xAt; float delay, oldW; } chip[8]; int nchip; /* old, xAt, oldW: the words before a change, crossfading */
@@ -625,7 +625,6 @@ static void sub_tag_url_(const char *u, char *tag, size_t cap) {
   if (!d) return; size_t l = (size_t)(u + n - d); if (l >= sizeof e) return; for (size_t k = 0; k < l; k++) e[k] = (char)tolower((unsigned char)d[k]); e[l] = 0;
   snprintf(tag, cap, "%s", !strcmp(e, "ass") || !strcmp(e, "ssa") ? "ASS" : !strcmp(e, "sup") ? "PGS" : !strcmp(e, "idx") || !strcmp(e, "sub") ? "VobSub" : ""); }
 static void sub_begin(void) { SL.tok++; SL.at = SL.waitAt = now_(); SL.checkAt = 0; SL.wait = 1; SL.tv = SL.mkv = SL.failed = SL.shown = SL.retry = SL.ready = 0; }
-#define SUB2_TOP 54
 static struct { int hold; double holdAt; char sub[SB_SUB_URL + 8]; } SD; /* "What did they say?" (core/said.h): the subtitles it put on; the film held until their lines are in */
 static void sub_reset(void) { said_drop(); memset(&SD, 0, sizeof SD); sub2_reset(); probesFilm = 0; unsigned t = SL.tok + 1; memset(&SL, 0, sizeof SL); SL.tok = t; memset(embKind, 0, sizeof embKind); memset(embTag, 0, sizeof embTag); }
 static void tv_text_again(void) { P.txtAgainAt = 0; P.txtAgain = SL.tv && !strncmp(P.curSub, "emb:", 4) ? atoi(P.curSub + 4) + 1 : 0; } /* the same file loaded again in the film (the torrent again, the fallback URL): a new stream starts with no subtitle track of its own */
@@ -2673,7 +2672,7 @@ static void prepare(const char *vid, double startAt, int keepSubs) {
   P.meta = meta; P.ext = keep; P.nExt = nkeep; P.adx = keepA; P.nAdx = nkeepA; P.startAt = startAt; if (strcmp(SHF.id, P.id)) { snprintf(SHF.id, sizeof SHF.id, "%s", P.id); SHF.s = 0; } aspect_load(); set_status(""); if (!again) plRate = 1; video_set_rate(again ? plRate : 1); /* (the speed: kept for the next episode, 1x for a new title) */
   if (!strcmp(P.type, "series")) { const char *c = strrchr(P.vid, ':'); if (c && c > P.vid) { const char *q = c - 1; while (q > P.vid && *q != ':') q--; if (*q == ':') { P.season = atoi(q + 1); P.episode = atoi(c + 1); } } } /* known from the id, the metadata or not */
   memset(&P.pg.g, 0, sizeof P.pg.g); P.pg.age = 0; P.pg.certAge = -1; P.pg.guideIn = P.pg.certIn = 0; P.pg.asked = 0; P.pg.sess++; P.pg.at = P.pg.askAt = 0; mo_set(&P.pgA, 0); mo_set(&P.pgY, -10);
-  mo_set(&P.artA, artWas); mo_set(&P.in, again ? 1 : 0); mo_set(&P.lnA, 1); mo_set(&P.pwA, 0); mo_set(&P.pwF, 0); P.pw.on = 0; mo_set(&P.prB, 104); mo_set(&P.subB, SB_H * pos_pct() / 100.0f); mo_set(&P.s2Y, SUB2_TOP); mo_set(&P.ttlX, -30); mo_set(&P.barY, 18); mo_set(&P.btnY, 24); mo_set(&P.topY, -12); mo_set(&P.prY, 20); mo_set(&P.skS, 0); mo_set(&P.ccS, 1);
+  mo_set(&P.artA, artWas); mo_set(&P.in, again ? 1 : 0); mo_set(&P.lnA, 1); mo_set(&P.pwA, 0); mo_set(&P.pwF, 0); P.pw.on = 0; mo_set(&P.prB, 104); mo_set(&P.subB, SB_H * pos_pct() / 100.0f); mo_set(&P.s2Y, 0); mo_set(&P.ttlX, -30); mo_set(&P.barY, 18); mo_set(&P.btnY, 24); mo_set(&P.topY, -12); mo_set(&P.prY, 20); mo_set(&P.skS, 0); mo_set(&P.ccS, 1);
   { double at = 0; air_time(js_str(js_obj(lib_get(P.id), "state"), "lastWatched", ""), &at); P.lastW = at; }
   fill_from_meta(); if (!P.logo[0] && !strncmp(P.id, "tt", 2)) snprintf(P.logo, sizeof P.logo, "https://images.metahub.space/logo/medium/%s/img", P.id);
   if (!P.bg[0]) { Item it = lib_item(); sb_bg_mid(&it, P.bg, sizeof P.bg); }
@@ -3124,7 +3123,6 @@ static void css(void) {
 
   mo_to(&P.prA, P.prompt.k ? 1 : 0, .3f, C_EASE, 0); mo_to(&P.prY, P.prompt.k ? 0 : 20, .3f, C_OUT, 0); mo_to(&P.prB, P.osd ? 440 : 104, .3f, C_EASE, 0);
   { float rest = SB_H * pos_pct() / 100.0f; mo_to(&P.subB, tr ? SB_H * 0.62f : P.osd ? fmaxf(420, rest) : P.skm ? fmaxf(200, rest) : rest, P.mode == 5 || P.mode == 7 ? .16f : .3f, C_EASE, 0); } /* (the chosen height, never under the controls) */
-  mo_to(&P.s2Y, P.mode == 13 ? 54 + linecard_h() + 16 : P.mode == 4 || P.mode == 5 ? 190 : P.osd || tr ? 176 : SUB2_TOP, .3f, C_EASE, 0); /* (the second language: under the title or the card at the top) */
   mo_to(&P.hvA, P.hvOn ? 1 : 0, .15f, C_EASE, 0); mo_to(&P.ccS, strcmp(P.curSub, "off") ? 0 : 1, .26f, C_OUT, 0);
   mo_to(&P.p2pA, P.isP2p && P.p2pLine[0] && osd ? 1 : 0, .3f, C_EASE, 0); mo_to(&P.srcA, !P.isP2p && P.src[0] && osd ? 1 : 0, .3f, C_EASE, 0); /* (a link or the phone: said in the same place) */
   { int on = P.pg.at > 0 && now_() - P.pg.at < 6.0; /* 6 s from when it comes, controls or not, then it fades; once only */
@@ -3454,6 +3452,8 @@ static void draw_mkv_line(const MkvLine *l, float bx, float by, int px, uint32_t
     text_draw(lp[i], bx, y + (lh - text_line_height(px)) / 2, px, subw(), col, 0, 0, align); y += lh; }
 }
 static int subDrew; /* draw_subs put a line on screen this frame */
+#define SUB_BOX 400
+static float subUp, subBox[SUB_BOX][4]; static int nSubBox; /* and where, for the second language above them: how far up the plain ones reach (-1: none), the styled and picture ones' pieces */
 /* a cue's lines, centred, their top at y: one box round them (the Background), each line's outline, then the line (the
    film's lines, and the Player studio's sample ones: mw the widest line) */
 static void sub_lines_draw(char **lp, int lines, float mw, float y, int px, uint32_t col, uint32_t ol, float bo) {
@@ -3495,11 +3495,18 @@ static void pics_draw(void) {
   if (P.subB.v > SB_H * pos_pct() / 100.0f + .5f && low > SB_H - P.subB.v) up = low - (SB_H - P.subB.v);
   for (int i = 0; i < picNt; i++) gfx_image(picTex[i], ox + f->r[i].x * kx, oy + f->r[i].y * ky - (oy + f->r[i].y * ky > SB_H / 2 ? up : 0), f->r[i].w * kx, f->r[i].h * ky, 0, WHITE_A(255), 0, 0, 1, 1);
   subDrew = 1; }
+/* where its parts are (the second language goes above them): as pics_draw places them, once the controls are still */
+static void pics_boxes(void) {
+  const PicFrame *f = picsubs_frame(video_time() - P.subDelay); if (!f || f->cw <= 0 || f->ch <= 0) return; float k = fminf((float)SB_W / f->cw, (float)SB_H / f->ch), kx = k, ky = k, ox = (SB_W - f->cw * k) / 2, oy = (SB_H - f->ch * k) / 2, low = 0, up = 0;
+  if (f->cw < 1280) { float vx = 0, vy = 0, vw = SB_W, vh = SB_H; int w = video_width(), h = video_height(); if (w > 0 && h > 0 && !strcmp(P.aspect, "fit")) { float a = (float)w / h; if (a > SB_W / SB_H) { vh = SB_W / a; vy = (SB_H - vh) / 2; } else { vw = SB_H * a; vx = (SB_W - vw) / 2; } } kx = vw / f->cw; ky = vh / f->ch; ox = vx; oy = vy; }
+  for (int i = 0; i < f->n && nSubBox < SUB_BOX; i++) { float *b = subBox[nSubBox++]; b[0] = ox + f->r[i].x * kx; b[1] = oy + f->r[i].y * ky; b[2] = f->r[i].w * kx; b[3] = f->r[i].h * ky; if (b[1] > SB_H / 2) low = fmaxf(low, b[1] + b[3]); }
+  if (P.subB.to > SB_H * pos_pct() / 100.0f + .5f && low > SB_H - P.subB.to) up = low - (SB_H - P.subB.to);
+  for (int i = 0; i < nSubBox; i++) if (subBox[i][1] > SB_H / 2) subBox[i][1] -= up; }
 static void draw_subs_lines(void) {
   float bottom = P.subB.v; /* the page's bottom: 8 %, above the controls (420), the seek bar (200) or an open tray (62 %), gliding 0.3 s */
-  if (asssubs_on() && (asssubs_ready() || demoAssOurs)) { (void)sub_style(); asssubs_draw(); subDrew = asssubs_visible(); return; } /* styled (libass): the viewer's brightness handed to its lines too (sub_style); between its lines the style's sample may show */
+  if (asssubs_on() && (asssubs_ready() || demoAssOurs)) { (void)sub_style(); asssubs_draw(); subDrew = asssubs_visible(); if (sub2_kind()) nSubBox = asssubs_boxes(subBox, SUB_BOX); return; } /* styled (libass): the viewer's brightness handed to its lines too (sub_style); between its lines the style's sample may show */
   /* (styled and its first frame not come yet, the file's fonts still loading: the lines plain meanwhile, as Plain draws them; never both) */
-  if (picsubs_on()) { pics_draw(); return; } /* (pictures drawn here) */
+  if (picsubs_on()) { pics_draw(); if (sub2_kind()) pics_boxes(); return; } /* (pictures drawn here) */
   if (!strncmp(P.curSub, "emb:", 4) && SL.mkv && !SL.tv && mkv) { /* the file's own lines (the TV draws them while it holds the track) */
     MkvLine ls[8]; static char tb[4096]; int n = mkv_lines_at(mkv, atoi(P.curSub + 4), video_time() - P.subDelay, ls, 8, tb, sizeof tb); if (!n) return; subDrew = 1;
     if (!SL.shown) { SL.shown = 1; fprintf(stderr, "[subs] first line on screen %.1f s after the choice: \"%.40s\"\n", now_() - SL.at, ls[0].t); }
@@ -3509,7 +3516,7 @@ static void draw_subs_lines(void) {
       if (l->x >= 0 && l->y >= 0) draw_mkv_line(l, l->x / 100 * SB_W, l->y / 100 * SB_H, px, col, ol, bo, al); /* placed by the file */
       else if (an >= 7) draw_mkv_line(l, al == ALIGN_LEFT ? 80 : al == ALIGN_RIGHT ? SB_W - 80 : SB_W / 2, 70, px, col, ol, bo, al);
       else if (an >= 4) draw_mkv_line(l, al == ALIGN_LEFT ? 80 : al == ALIGN_RIGHT ? SB_W - 80 : SB_W / 2, SB_H / 2, px, col, ol, bo, al);
-      else { int nl = 1; for (const char *c = l->t; *c; c++) if (*c == '\n') nl++; draw_mkv_line(l, al == ALIGN_LEFT ? 80 : al == ALIGN_RIGHT ? SB_W - 80 : SB_W / 2, stackY, px, col, ol, bo, al); stackY -= nl * lh; } } /* the dialogue stacks up from the bottom */
+      else { int nl = 1; for (const char *c = l->t; *c; c++) if (*c == '\n') nl++; draw_mkv_line(l, al == ALIGN_LEFT ? 80 : al == ALIGN_RIGHT ? SB_W - 80 : SB_W / 2, stackY, px, col, ol, bo, al); stackY -= nl * lh; subUp = SB_H - bottom - stackY; } } /* the dialogue stacks up from the bottom */
     return; }
   if (!P.ncues || !strncmp(P.curSub, "emb", 3)) return; double t = video_time() - P.subDelay; const Cue *show[2]; int ns = 0;
   const CueIx *ix = cue_ix();
@@ -3530,19 +3537,38 @@ static void draw_subs_lines(void) {
     char all[4096] = ""; for (int i = 0; i < ns; i++) { size_t l = strlen(all); snprintf(all + l, sizeof all - l, "%s%s", i ? "\n" : "", show[i]->t); }
     SC.lines = 0; snprintf(SC.buf, sizeof SC.buf, "%s", all); for (char *c = strtok(SC.buf, "\n"); c && SC.lines < 12; c = strtok(NULL, "\n")) SC.lp[SC.lines++] = c;
     SC.mw = 0; for (int i = 0; i < SC.lines; i++) SC.mw = fmaxf(SC.mw, text_width(SC.lp[i], px, subw(), 0)); }
-  sub_lines_draw(SC.lp, SC.lines, SC.mw, SB_H - bottom - SC.lines * lh, px, col, ol, bo);
+  sub_lines_draw(SC.lp, SC.lines, SC.mw, SB_H - bottom - SC.lines * lh, px, col, ol, bo); subUp = SC.lines * lh;
 }
 /* while the position is set: a sample line in the viewer's style where the subtitles will sit, when none shows */
 static void draw_subs_(void);
-/* the second language (screens/sub2.h): at the top, a little smaller, in the viewer's own style */
+/* the second language (screens/sub2.h): right above the usual lines, a little smaller, in the viewer's own style.
+   How far above their foot (P.subB) those reach: counted for the plain ones; styled and picture ones, the block at the
+   bottom of their pieces within its width (a sign elsewhere doesn't push it). -1: none at the bottom now */
+static struct { int on; unsigned id; float off, foot; double movedAt; char sub[300]; } S2;
+static float sub2_up(float mw) {
+  if (subUp >= 0) return subUp; float foot = SB_H - P.subB.to, top = -1, low = -1, x0 = SB_W / 2 - mw / 2, x1 = SB_W / 2 + mw / 2; int rest = P.subB.to <= SB_H * pos_pct() / 100.0f + 1;
+  for (int again = 1, first = 1; again; first = 0) { again = 0;
+    for (int i = 0; i < nSubBox; i++) { const float *b = subBox[i]; float e = b[1] + b[3]; if (b[0] >= x1 || b[0] + b[2] <= x0 || b[3] > SB_H * .35f) continue;
+      if (first) { if (e > low && e > foot - 300 && e < (rest ? SB_H + 60 : foot + 40)) { low = e; top = b[1]; again = 1; } }
+      else if (b[1] < top && e > top - 30 && b[1] > foot - SB_H * .4f) { top = b[1]; again = 1; } } }
+  return top < 0 ? -1 : fmaxf(0, foot - top + 6); }
 static void draw_sub2(void) {
   if (!sub2_kind() || P.isTrailer || P.mode == 7) return; int emb = !strncmp(P.curSub, "emb:", 4); double t = video_time(); static char buf[2048]; char *lp[4]; /* (a delay the viewer set is one file's: it goes with the lines of the same file) */
-  int n = sub2_lines(P.mkvTracksOk ? mkv : NULL, emb ? t - P.subDelay : t, emb ? t : t - P.subDelay, buf, sizeof buf, lp, 4); if (!n) return;
-  const SubStyle *st = sub_style(); int px = (int)(st->px * 0.86f + 0.5f); float mw = 0; for (int i = 0; i < n; i++) mw = fmaxf(mw, text_width(lp[i], px, subw(), 0)); sub_lines_draw(lp, n, mw, P.s2Y.v, px, st->col, st->ol, st->bo); }
+  int n = sub2_lines(P.mkvTracksOk ? mkv : NULL, emb ? t - P.subDelay : t, emb ? t : t - P.subDelay, buf, sizeof buf, lp, 4); if (!n) { S2.on = 0; return; }
+  const SubStyle *st = sub_style(); int px = (int)(st->px * 0.86f + 0.5f); float lh = st->px * 1.35f, mw = 0; for (int i = 0; i < n; i++) mw = fmaxf(mw, text_width(lp[i], px, subw(), 0));
+  unsigned id = 5381; for (int i = 0; i < n; i++) for (const char *c = lp[i]; *c; c++) id = id * 33 + (unsigned char)*c;
+  int same = S2.on && S2.id == id, none = !P.curSub[0] || !strcmp(P.curSub, "off"); double now = now_(); if (S2.foot != P.subB.to) { S2.foot = P.subB.to; S2.movedAt = now; } int moved = now - S2.movedAt < .6;
+  if (strcmp(S2.sub, P.curSub)) { snprintf(S2.sub, sizeof S2.sub, "%s", P.curSub); S2.off = lh; } /* (until one of theirs has shown: a line's room) */
+  float up = sub2_up(mw); if (player_sub_scope() == 2) up = 2 * lh; /* (the TV draws them, at a height it doesn't tell) */
+  if (up < 0) up = none ? 0 : S2.off; /* between their lines: where it was */
+  else if (same && !moved && up < S2.off) up = S2.off; /* the usual line gone first, or a shorter one: this one stays still */
+  if (P.posA.v > 0.01f && up < lh) up = lh; /* (the sample line, while the position is set) */
+  S2.off = up; S2.on = 1; S2.id = id; if (same) mo_to(&P.s2Y, up, moved ? .3f : .15f, C_EASE, 0); else mo_set(&P.s2Y, up);
+  sub_lines_draw(lp, n, mw, fmaxf(24, SB_H - P.subB.v - P.s2Y.v - n * px * 1.35f), px, st->col, st->ol, st->bo); }
 /* the subtitles */
 static void draw_subs(void) { draw_subs_(); draw_sub2(); } /* (at their own brightness under every tray: an open tray lifts them over it, never dims them) */
 static void draw_subs_(void) {
-  subDrew = 0; draw_subs_lines(); float a = P.posA.v;
+  subDrew = nSubBox = 0; subUp = -1; draw_subs_lines(); float a = P.posA.v;
   if (asssubs_on()) { asssubs_sample(a > 0.01f || (P.mode == 7 && pstudio_on_subs() && !demoAssOurs)); return; } /* (the Player studio on Subtitles: as while a style is set) */
   if (player_sub_scope() == 2) return; /* (the TV draws them: no sample of ours over its lines) */ /* a styled track: its own lines show the style being set (the file's nearest one when none is due), never a plain sample over them */
   if (a <= 0.01f || subDrew) return;

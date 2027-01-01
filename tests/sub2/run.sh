@@ -7,7 +7,7 @@ import glob,json,sys
 r=sys.argv[1]; s=open(r+'/src/screens/player.c',encoding='utf-8').read()
 a=s.index("/* the second language's tab:"); b=s.index('static void tray_data(void) {',a); sys.stdout.write(s[a:b])
 a=s.index('static double ass_line(float vy, float vh) {'); b=s.index('static void ass_sync(void) {',a); sys.stdout.write(s[a:b])
-a=s.index('static void draw_sub2(void) {'); b=s.index('/* the subtitles */',a); sys.stdout.write(s[a:b])
+a=s.index('/* the second language (screens/sub2.h): right above'); b=s.index('/* the subtitles */',a); sys.stdout.write(s[a:b])
 for l in ('it','de','es','fr','pt','pt-BR'):
     d={}
     for f in [r+f'/assets/i18n/{l}.json']+glob.glob(r+f'/assets/i18n/{l}.*.json'): d.update(json.load(open(f,encoding='utf-8')))

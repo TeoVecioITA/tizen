@@ -22,7 +22,7 @@ const char *subs_lang_canon(const char *c, char *o, size_t n) { snprintf(o, n, "
 typedef struct { int k, ls, i, on, spin; char lb[200], u[1024]; } TItem; typedef struct { TItem *items; int n; char title[64]; } TCol; typedef struct { float v, to; } Mo;
 typedef struct { int idx, forced; char lang[16]; } Emb;
 static int saidOn; static int said_on(void) { return saidOn; } /* ("What did they say?": subtitles for a moment, never a second one with them) */
-static struct { int isTrailer, embKnown, nEmb, mkvTracksOk, nExt, nAdx, extLoading, adxLoading, s2Done, live, mode; double subDelay; char curSub[300]; Emb emb[8]; SubEntry *ext, *adx; struct { char lang[24]; } pick; Mo s2Y, subB; } P; static int posPct = 8; static int pos_pct(void) { return posPct; }
+static struct { int isTrailer, embKnown, nEmb, mkvTracksOk, nExt, nAdx, extLoading, adxLoading, s2Done, live, mode; double subDelay; char curSub[300]; Emb emb[8]; SubEntry *ext, *adx; struct { char lang[24]; } pick; Mo s2Y, subB, posA; } P; static int posPct = 8; static int pos_pct(void) { return posPct; }
 static unsigned char embKind[EMB_MAX]; static MkvSession *mkv = (MkvSession *)&P; static double nowV; static double video_time(void) { return nowV; }
 static TItem *col_add(TCol *c, int k) { c->items = realloc(c->items, (size_t)(c->n + 1) * sizeof *c->items); TItem *x = &c->items[c->n++]; memset(x, 0, sizeof *x); x->k = k; return x; }
 const char *T(const char *s) { return s; } static void emb_label(int i, char *o, size_t n) { snprintf(o, n, "%s", P.emb[i].lang); }
@@ -30,6 +30,9 @@ static int toasts, shown; void toast(const char *s, int ms, void *x) { (void)s; 
 static char kept[30]; const char *store_get(const char *k, const char *d) { (void)k; return kept[0] ? kept : d; } void store_set(const char *k, const char *v) { (void)k; snprintf(kept, sizeof kept, "%s", v); }
 typedef struct { int px; unsigned col, ol; float bo; } SubStyle; static const SubStyle *sub_style(void) { static SubStyle s = { 38, 1, 2, 0 }; return &s; } static int subw(void) { return 600; } float text_width(const char *s, int p, int w, float t) { (void)w; (void)t; return (float)strlen(s) * p / 2; }
 static char drew[300]; static float drewY; static int drewPx; static void sub_lines_draw(char **lp, int n, float mw, float y, int px, unsigned c, unsigned o, float b) { (void)mw; (void)c; (void)o; (void)b; drew[0] = 0; for (int i = 0; i < n; i++) { strcat(drew, lp[i]); strcat(drew, "|"); } drewY = y; drewPx = px; }
+#define SUB_BOX 400
+static float subUp = -1, subBox[SUB_BOX][4]; static int nSubBox, scope = 1; static int player_sub_scope(void) { return scope; } static double clk = 100; static double now_(void) { return clk; } static const float C_EASE[4];
+static float moved; static void mo_set(Mo *m, float v) { m->v = m->to = v; moved = 0; } static void mo_to(Mo *m, float v, float dur, const float *c, float d) { (void)c; (void)d; if (m->to != v) moved = dur; m->v = m->to = v; } /* (arrived at once; moved: how long it would take) */
 #include "player_part.h"
 static const char *draw(double t) { drew[0] = 0; nowV = t; draw_sub2(); return drew; }
 #define DRAW(t, want) do { const char *g = draw(t); CHECK(!strcmp(g, want), "at %.1f \"%s\", not \"%s\"", (double)(t), g, want); } while (0)
@@ -40,16 +43,28 @@ static TItem *row(TCol *c, const char *lb) { for (int i = 0; i < c->n; i++) if (
 static void entry(SubEntry *e, const char *lang, const char *name, const char *url) { snprintf(e->lang, sizeof e->lang, "%s", lang); snprintf(e->name, sizeof e->name, "%s", name); snprintf(e->url, sizeof e->url, "%s", url); }
 static void film(void) { sub2_reset(); P.s2Done = 0; snprintf(P.curSub, sizeof P.curSub, "off"); P.pick.lang[0] = 0; }
 int main(void) {
-  static SubEntry ex[3], ad[4]; P.live = 1; P.s2Y.v = 54; DRAW(11, "");
+  static SubEntry ex[3], ad[4]; P.live = 1; P.subB.v = P.subB.to = 86.4f; DRAW(11, "");
   /* before anything is known, then the lists: no picture tracks, one a language of the downloaded ones */
   P.extLoading = 1; TAB("Off* ~ ~ ", "~ ~ "); P.extLoading = 0; P.embKnown = 1; TAB("Off* - ", "- ");
   const char *L[] = { "ita", "ita", "eng", "jpn" }; P.nEmb = 4; P.mkvTracksOk = 1; for (int i = 0; i < 4; i++) { P.emb[i].idx = i; snprintf(P.emb[i].lang, 16, "%s", L[i]); embKind[i] = 1; } embKind[3] = 3; P.emb[0].forced = 1;
   entry(&ex[0], "it", "Italian", "u1"); entry(&ex[1], "en", "English", "u2"); entry(&ex[2], "en", "English", "u3"); entry(&ad[0], "en", "English", "a1"); entry(&ad[1], "fr", "French", "a2"); entry(&ad[2], "fr", "French", "a3"); P.ext = ex; P.nExt = 3; P.adx = ad; P.nAdx = 3;
   TAB("Off* ita ita eng ", "Italian English French ");
-  /* the file's own: the dialogue only, a little smaller, at the top, on the file's clock */
+  /* the file's own: the dialogue only, a little smaller, above a line's room, on the file's clock */
   snprintf(P.curSub, sizeof P.curSub, "emb:1"); sub2_choose(row(&A, "eng")); CHECK(sub2_is_emb(2) && !strcmp(kept, "en"), "the file's English: %d, kept %s", sub2_is_emb(2), kept); TAB("Off ita ita eng* ", "Italian English French ");
-  DRAW(11, "Hello|there |Second|"); CHECK(drewY == 54 && drewPx == 33, "at %.0f, %d px", drewY, drewPx); DRAW(9, ""); P.subDelay = 2; DRAW(13, "Hello|there |Second|"); CHECK(askedT == 11, "the delay is the file's: both its tracks"); snprintf(P.curSub, sizeof P.curSub, "ext:u1"); draw(11); CHECK(askedT == 11, "the delay is the downloaded one's"); P.subDelay = 0;
+  DRAW(11, "Hello|there |Second|"); CHECK(fabsf(drewY - 808.65f) < .1f && drewPx == 33, "at %.0f, %d px", drewY, drewPx); DRAW(9, ""); P.subDelay = 2; DRAW(13, "Hello|there |Second|"); CHECK(askedT == 11, "the delay is the file's: both its tracks"); snprintf(P.curSub, sizeof P.curSub, "ext:u1"); draw(11); CHECK(askedT == 11, "the delay is the downloaded one's"); P.subDelay = 0;
   P.mkvTracksOk = 0; DRAW(11, ""); P.mkvTracksOk = 1; P.mode = 7; DRAW(11, ""); P.mode = 0;
+  /* right above the usual lines: three lines of 44.55 over theirs, which stand on 993.6 and are 51.3 each */
+#define AT(up, foot) do { DRAW(11, "Hello|there |Second|"); float w = (foot) - (float)(up) - 133.65f; CHECK(fabsf(drewY - w) < .1f, "at %.1f, not %.1f", drewY, w); } while (0)
+  clk += 1; snprintf(P.curSub, sizeof P.curSub, "emb:1"); DRAW(9, ""); subUp = 51.3f; AT(51.3, 993.6f); subUp = 102.6f; AT(102.6, 993.6f); CHECK(moved > .1f, "a second line comes: it makes room gliding"); subUp = 51.3f; AT(102.6, 993.6f); subUp = -1; AT(102.6, 993.6f); /* (theirs shorter, or gone first: still) */
+  DRAW(9, ""); subUp = 51.3f; AT(51.3, 993.6f); CHECK(!moved, "a new line: there at once");
+  P.subB.v = P.subB.to = 420; AT(51.3, 660); clk += 1; AT(51.3, 660); P.subB.v = P.subB.to = 86.4f; AT(51.3, 993.6f); clk += 1; /* the controls come and go */
+  /* styled and picture ones: over the block at the bottom, whatever signs there are */
+#define BOX(...) do { const float b_[4] = { __VA_ARGS__ }; memcpy(subBox[nSubBox++], b_, sizeof b_); } while (0)
+  subUp = -1; DRAW(9, ""); BOX(700, 950, 500, 60); BOX(100, 800, 200, 60); BOX(800, 500, 300, 80); BOX(0, 300, 1920, 780); AT(49.6, 993.6f); BOX(700, 885, 500, 60); AT(114.6, 993.6f); nSubBox = 0; AT(114.6, 993.6f);
+  DRAW(9, ""); BOX(700, 606, 500, 60); BOX(800, 1000, 300, 60); P.subB.v = P.subB.to = 420; AT(60, 660); nSubBox = 0; P.subB.v = P.subB.to = 86.4f; clk += 1;
+  DRAW(9, ""); BOX(800, 60, 300, 60); AT(60, 993.6f); nSubBox = 0; /* a sign at the top only: where it was */
+  DRAW(9, ""); scope = 2; AT(102.6, 993.6f); scope = 1; DRAW(9, ""); P.posA.v = 1; subUp = 0; AT(51.3, 993.6f); P.posA.v = 0; subUp = -1; /* drawn by the TV; the position being set */
+  DRAW(9, ""); snprintf(P.curSub, sizeof P.curSub, "off"); AT(0, 993.6f); snprintf(P.curSub, sizeof P.curSub, "ext:u1");
   /* a downloaded one */
   sub2_choose(row(&B, "French")); CHECK(!strcmp(lastUrl, "a2") && loads == 1 && sub2_loading(), "asked %s", lastUrl); TAB("Off ita ita eng ", "Italian English French*? "); cb(200, cues(), 2, cbUd); TAB("Off ita ita eng ", "Italian English French* ");
   DRAW(5.5, "Uno|Due|"); DRAW(6.5, "Uno|Due|Tre|"); DRAW(7.5, "Tre|"); DRAW(8.5, ""); CHECK(!strcmp(kept, "fr"), "kept %s", kept); P.subDelay = 1; DRAW(5.5, ""); snprintf(P.curSub, sizeof P.curSub, "emb:1"); DRAW(5.5, "Uno|Due|"); P.subDelay = 0;
