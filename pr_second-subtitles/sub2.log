@@ -1,0 +1,14 @@
+[subs] second: the file's #2
+[subs] second: a downloaded one
+[subs] second: 2 lines read
+[subs] second: a downloaded one
+[subs] second: a downloaded one
+[subs] second: failed (HTTP 0)
+[subs] second: a downloaded one
+[subs] second: failed (HTTP 404)
+[subs] second: the file's #2
+[subs] second: the file's #1
+[subs] second: a downloaded one
+[subs] second: failed (HTTP 0)
+[subs] second: the file's #2
+84 checks, 0 failed
