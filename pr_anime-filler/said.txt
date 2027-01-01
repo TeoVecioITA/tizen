@@ -1,0 +1,5 @@
+/home/runner/work/tizen/tizen/app/src/core/traktwatch.c:2:9: warning: '_DEFAULT_SOURCE' macro redefined [-Wmacro-redefined]
+/home/runner/work/tizen/tizen/app/src/screens/detail.c:319:139: warning: comparison of integers of different signs: 'unsigned int' and 'int' [-Wsign-compare]
+/home/runner/work/tizen/tizen/app/src/screens/detail.c:319:142: error: call to undeclared function 'filler_version'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+/home/runner/work/tizen/tizen/app/src/screens/detail.c:320:45: error: call to undeclared function 'filler_ask'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+/home/runner/work/tizen/tizen/app/src/screens/detail.c:355:26: error: call to undeclared function 'filler_is'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]

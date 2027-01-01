@@ -1,0 +1,16 @@
+In file included from /home/runner/work/tizen/tizen/app/tests/slowsrc/test_card.c:16:
+/home/runner/work/tizen/tizen/app/src/ui/btnrow.c:12: warning: "GAP" redefined
+   12 | #define GAP 18.0f
+      | 
+/home/runner/work/tizen/tizen/app/tests/slowsrc/test_card.c:14: note: this is the location of the previous definition
+   14 | #define GAP BGAP
+      | 
+25 checks, 0 failed
+/home/runner/work/tizen/tizen/app/src/screens/slowcard.c:26:115: runtime error: left shift of 130 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/slowcard.c:26:156: runtime error: left shift of 238 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/slowcard.c:27:60: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/slowcard.c:27:147: runtime error: left shift of 195 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/slowcard.c:28:102: runtime error: left shift of 245 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/slowcard.c:28:168: runtime error: left shift of 170 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/ui/btnrow.c:26:81: runtime error: left shift of 240 by 24 places cannot be represented in type 'int'
+200 checks, 0 failed

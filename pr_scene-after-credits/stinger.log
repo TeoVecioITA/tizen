@@ -1,0 +1,7 @@
+/usr/bin/ld: /tmp/ccqefhQ0.o: in function `ttouch':
+/home/runner/work/tizen/tizen/app/src/core/store.c:72:(.text+0x4f8): undefined reference to `SDL_GetTicks'
+/usr/bin/ld: /tmp/ccqefhQ0.o: in function `cache_prune_soon':
+/home/runner/work/tizen/tizen/app/src/core/store.c:194:(.text+0x68a): undefined reference to `SDL_GetTicks'
+/usr/bin/ld: /tmp/ccqefhQ0.o: in function `tree_pump':
+/home/runner/work/tizen/tizen/app/src/core/store.c:129:(.text+0x2c9c): undefined reference to `SDL_GetTicks'
+collect2: error: ld returned 1 exit status

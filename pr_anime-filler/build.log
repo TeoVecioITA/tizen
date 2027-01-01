@@ -1,0 +1,23 @@
+== crash reports: off (no CRASH_URL)
+== account entries: off (no secret)
+== Compiling Stremio Origin native C sources...
+/home/runner/work/tizen/tizen/app/src/core/traktwatch.c:2:9: warning: '_DEFAULT_SOURCE' macro redefined [-Wmacro-redefined]
+    2 | #define _DEFAULT_SOURCE /* (timegm) */
+      |         ^
+/home/runner/kit/zig/lib/libc/include/generic-glibc/features.h:261:10: note: previous definition is here
+  261 | # define _DEFAULT_SOURCE        1
+      |          ^
+1 warning generated.
+/home/runner/work/tizen/tizen/app/src/screens/detail.c:319:142: error: call to undeclared function 'filler_version'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  319 |   if (DC.ok && DC.ver == D.ver && DC.lv == lib_version() && DC.lg == i18n_gen() && DC.mn == DC.mnNow && DC.tv == taste_version() && DC.fv == filler_version()) return;
+      |                                                                                                                                              ^
+/home/runner/work/tizen/tizen/app/src/screens/detail.c:320:45: error: call to undeclared function 'filler_ask'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  320 |   DC.fv = filler_version(); if (D.nseasons) filler_ask();
+      |                                             ^
+/home/runner/work/tizen/tizen/app/src/screens/detail.c:319:139: warning: comparison of integers of different signs: 'unsigned int' and 'int' [-Wsign-compare]
+  319 |   if (DC.ok && DC.ver == D.ver && DC.lv == lib_version() && DC.lg == i18n_gen() && DC.mn == DC.mnNow && DC.tv == taste_version() && DC.fv == filler_version()) return;
+      |                                                                                                                                     ~~~~~ ^  ~~~~~~~~~~~~~~~~
+/home/runner/work/tizen/tizen/app/src/screens/detail.c:355:26: error: call to undeclared function 'filler_is'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  355 |   r->fill = !r->unrel && filler_is(js_str(v, "id", ""), js_arr(D.meta, "videos")); if (r->fill) { snprintf(r->tag, sizeof r->tag, "%s", T("Filler")); r->tagW = text_width(r->tag, 22, 600, 0.2f) + 50; } /* (not part of the story) */
+      |                          ^
+1 warning and 3 errors generated.
