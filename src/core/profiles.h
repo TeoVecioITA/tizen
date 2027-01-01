@@ -24,6 +24,7 @@ typedef struct {
   unsigned seed; int pal;        /* the face: drawn from these (ui/face.c) */
   char pic[512]; int anim; FaceFrame fr;       /* a picture instead (ui/facepic.c): its address, "" none; anim: a GIF. An older app draws the face */
   char pin[80];                  /* "salt$hash" (hex), "" when not locked */
+  int lim;                       /* a Kids profile's minutes a day + 1, 0 not said (core/kidstime.h keeps them on each device) */
   int ord, del, kids;            /* del: a deleted one (a tombstone, kept so a stale device cannot bring it back) */
   long long r;                   /* revision: a counter, never wall time */
 } Profile;
@@ -56,6 +57,7 @@ int  profiles_check_pin(const char *id, const char *pin4); /* 1 right (or not lo
 int  profiles_locked(const char *id);
 int  profiles_delete(const char *id);                      /* never main; the one in use: main takes over */
 int  profiles_set_kids(const char *id, int on);            /* a Kids profile: only titles for children (core/kids.h); never main */
+int  profiles_set_limit(const char *id, int minutes);      /* its time of the day, told to the other devices */
 int  profiles_kids(const char *id);                        /* 1 a Kids profile */
 double profiles_pin_wait(void);  /* seconds the lock stays closed after five wrong codes (0: open); a wrong code counted with profiles_pin_wrong */
 void profiles_pin_wrong(void);

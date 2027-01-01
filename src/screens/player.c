@@ -1604,7 +1604,9 @@ static void go_next(void);
 static void next_auto(void);
 static void filler_say(void);
 /* the next episode about to start by itself (the countdown over, or this one at its end): after a few with nobody at the
-   remote, asked first (screens/still.h), the film held (mode 8). 1: asking */
+   remote it is asked first (screens/still.h). The episode starts all the same and the question comes over its first
+   picture, held (mode 8): whoever says Continue finds it there, with nothing left to look for or to load */
+static double stillDue; static char stillVid[SB_VID]; /* to be asked once the next one is on (since when; the one before it) */
 static double stillAt; /* asked at */
 /* ---- a night in a row (core/tonight.h): the one playing is in the list and another comes after it: that one takes the
    place of the next episode and of the collection's next film, starting by itself ---- */
@@ -1627,11 +1629,16 @@ static void auto_go(void) { if (night_on()) night_go(); else next_auto(); }
 static void sting_tick(void) {
   static double at; static char done[SB_VID]; double n = now_(); if (!P.live || P.isTrailer || (n - at < 1 && n >= at)) return; at = n; NQ.sting = stinger_of(P.type, P.id);
   if (NQ.sting <= 0 || paused() || !at_credits() || wrong_file() || !strcmp(done, P.vid)) return; snprintf(done, sizeof done, "%s", P.vid); char m[200]; snprintf(m, sizeof m, "%s \xc2\xb7 %s", T("Don't switch off yet"), stinger_words(NQ.sting)); toast(m, 9000, NULL); }
-static int still_hold(void) {
-  int nq = night_on(); if ((!P.next.has && !nq) || !still_ask(now_(), now_() - app_idle())) return 0;
-  if (!P.ended && !paused()) video_pause(); save_progress(1); if (P.mode == 2) close_tray(); mo_to(&P.dlyA, 0, .2f, C_EASE, 0); mo_to(&P.posA, 0, .2f, C_EASE, 0); P.osd = 0; P.prompt.k = 0; P.prompt.autoN = 0; paint_prompt(); P.mode = 8; still_open(nq ? NQ.x.name : P.name, nq ? NQ.x.se : P.next.se, now_()); stillAt = now_(); return 1; }
-static void still_done(int r) { if (r == STILL_NONE) return; still_close(); P.mode = 0; if (r == STILL_GO) auto_go(); else close_player(0, 0); }
-static void still_run(float dt) { int r = still_tick(dt, now_()); if (P.mode != 8) { if (still_on()) still_close(); return; } /* (another film started from the phone) */
+static void still_show(void) {
+  char se[40] = ""; if (P.episode > 0) { if (P.season >= 0) snprintf(se, sizeof se, "S%d \xc2\xb7 E%d", P.season, P.episode); else snprintf(se, sizeof se, "E%d", P.episode); }
+  if (!P.ended && !paused()) video_pause(); save_progress(1); if (P.mode == 2) close_tray(); mo_to(&P.dlyA, 0, .2f, C_EASE, 0); mo_to(&P.posA, 0, .2f, C_EASE, 0); P.osd = 0; P.prompt.k = 0; P.prompt.autoN = 0; paint_prompt(); P.mode = 8; still_open(P.name, se, now_()); stillAt = now_(); }
+static void still_note(void) { stillDue = 0; if ((P.next.has || night_on()) && still_ask(now_(), now_() - app_idle())) { stillDue = now_(); snprintf(stillVid, sizeof stillVid, "%s", P.vid); } }
+static void still_due(void) { if (!stillDue) return; double n = now_();
+  if (!P.open || P.closing || app_idle() < n - stillDue - 0.2 || n - stillDue > 300) { stillDue = 0; return; } /* (somebody there after all, or it never started) */
+  if (!P.live || P.ended || P.mode || !P.liveT0 || n - P.liveT0 < 0.4 || !strcmp(P.vid, stillVid) || video_state() != VID_PLAYING || video_settling()) return;
+  stillDue = 0; still_show(); }
+static void still_done(int r) { if (r == STILL_NONE) return; still_close(); P.mode = 0; if (r == STILL_GO) play_on(); else close_player(0, 0); }
+static void still_run(float dt) { still_due(); int r = still_tick(dt, now_()); if (P.mode != 8) { if (still_on()) still_close(); return; } /* (another film started from the phone) */
   if (P.live && !P.ended && !paused() && app_idle() < now_() - stillAt - 0.5) { still_close(); P.mode = 0; return; } /* (played on from the phone) */
   still_done(r); }
 static void dismiss_prompt(void) { if (P.prompt.k) P.dismissed[P.prompt.k] = 1; P.prompt.k = 0; if (P.mode == 3) P.mode = 0; paint_prompt(); }
@@ -3321,11 +3328,11 @@ void player_tick(float dt) {
     if (vs == VID_ENDED && !P.ended && live_reload("the stream ended")) vs = video_state();
     if (vs == VID_ENDED && !P.ended) { P.ended = 1; int wf = wrong_file(); if (!wf) scrobble_player_end(video_time(), dur(), 1); save_progress(1); mark_watched(); if (!wf && (night_on() || (P.next.has && strcmp(store_get("bingeWatch", "true"), "false") && strcmp(store_get("enableNextVideo", "true"), "false")))) P.endGoAt = now_() + 0.6; else close_player(0, 0); }
     if (P.mode == 8 || P.mode == 9 || P.mode == 11 || P.mode == 12) return; /* (asking: nothing starts, nothing else comes up) */
-    if (P.endGoAt && now_() >= P.endGoAt) { P.endGoAt = 0; if (still_hold()) return; if (night_on()) night_go(); else go_next(); if (!P.open || P.closing) return; }
+    if (P.endGoAt && now_() >= P.endGoAt) { P.endGoAt = 0; still_note(); if (night_on()) night_go(); else go_next(); if (!P.open || P.closing) return; }
     { static unsigned fv; if (P.videos && fv != filler_version()) { fv = filler_version(); if (filler_skip_on() && !NP.m && !NP.prepped) { P.next.has = 0; fill_from_meta(); build_btns(); } } } /* (the fillers' list came after the episode: what comes next, again) */
     sting_tick(); check_prompt();
     if (P.prompt.autoN && (P.prompt.k == 1 || P.prompt.k == 2) && now_() - P.prompt.t0 >= P.prompt.adur && !paused()) prompt_go(0);
-    else if (P.prompt.autoN && P.prompt.k == 3 && now_() - P.prompt.t0 >= 10) { P.prompt.autoN = 0; if (!still_hold()) auto_go(); }
+    else if (P.prompt.autoN && P.prompt.k == 3 && now_() - P.prompt.t0 >= 10) { P.prompt.autoN = 0; still_note(); auto_go(); }
     if (!P.live) return; /* a new episode is being found */
     const char *r = res_of_video(video_width(), video_height()); if (*r && !P.isTrailer) P.res = r;
     info_update();

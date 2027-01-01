@@ -35,7 +35,7 @@ int still_key(int k) {
 int still_ptr(float x, float y, int down) { if (!Q.on || Q.h <= 0 || y < Q.y || y > Q.y + Q.h) return STILL_NONE;
   for (int i = 0; i < 2; i++) if (x >= Q.x[i] && x <= Q.x[i] + Q.w[i]) { pick(i); return down ? i ? STILL_STOP : STILL_GO : STILL_NONE; } return STILL_NONE; }
 int still_tick(float dt, double now) { tween_tick(&Q.a, dt); tween_tick(&Q.r, dt); nudge_tick(&Q.nudge, dt); return Q.on && now - Q.at >= STILL_WAIT ? STILL_STOP : STILL_NONE; }
-/* the picture dimmed; in the middle the question, what would start, and the two answers, the accent gliding between them */
+/* the picture dimmed; in the middle the question, what is held, and the two answers, the accent gliding between them */
 void still_draw(void) {
   float a = Q.a.v; if (a <= 0.004f) { Q.h = 0; return; } int rtl = app_rtl();
   const float H = 330, B = 80, PAD = 64, GAP = 20; const char *q = T("Are you still watching?"), *lb[2] = { T("Continue"), T("Stop here") };

@@ -168,7 +168,7 @@ void whos_edit(const char *id) { if (player_open()) return; int fresh = !W.open;
     else { W.efx = fromD > 0 ? fromX : app_rtl() ? SB_W - 520 : 520; W.efy = fromD > 0 ? fromY : 470; W.efd = fromD > 0 ? fromD : ED_FACE; } } }
 static int row_on(int r) { return r == ER_LIMIT ? W.edId[0] && profiles_kids(W.edId) : r != ER_ADJ || W.pic[0]; } /* (the time of the day: a Kids profile's) */
 static char limFree[40]; /* its time can be changed without asking for main's code again, until the editor is left */
-static void limit_step(void) { kidstime_set(W.edId, kidstime_step(kidstime_limit(W.edId))); sound_play(SND_TOGGLE); }
+static void limit_step(void) { kidstime_set(W.edId, kidstime_step(kidstime_limit(W.edId))); profiles_set_limit(W.edId, kidstime_limit(W.edId)); sound_play(SND_TOGGLE); }
 static int edit_rows(void) { return W.isNew ? 0 : !strcmp(W.edId, PROF_MAIN) ? ER_KIDS : ER_N; } /* (main: never Kids, never deleted; a new one: its name first, the rows once it is made) */
 static void edit_back(void) { limFree[0] = 0; if (W.typing) start_text(0); if (W.edId[0]) W.sel = index_of(W.edId); W.sub = 0; tween_set(&W.subK, 0);
   W.efx = tile_x(W.sel); W.efy = ROWY; W.efd = FD * 1.18f; /* (the face goes back into its tile as the page crossfades) */
@@ -606,8 +606,9 @@ void whos_person_refresh(void) {
   if (had && s == sig) { app_refresh_boards(); return; } had = 1; sig = s;
   extern void board_addons_changed(void), board_refresh_current(void), folders_again(void); board_addons_changed(); app_person_pages(kids_on()); if (app_is_board(SCR)) board_refresh_current(); folders_again();
   fprintf(stderr, "[profiles] another person's rows: Home and Discover made again\n"); }
-void whos_init(void) { profiles_on_switch(whos_person_refresh); }
-void profcarry_applied(void) { lib_invalidate(); whos_person_refresh(); } /* (the account brought new preferences or profiles: the pages again, once) */
+static void limits_told(void) { for (int i = 0; i < profiles_count(); i++) { const Profile *p = profiles_at(i); int m = kidstime_limit(p->id); if (!p->lim) { if (m) { profiles_set_limit(p->id, m); i = -1; } } else if (p->lim - 1 != m) kidstime_set(p->id, p->lim - 1); } } /* (a Kids profile's time of the day: as the account says it; one set before it was told, told now) */
+void whos_init(void) { profiles_on_switch(whos_person_refresh); limits_told(); }
+void profcarry_applied(void) { limits_told(); lib_invalidate(); whos_person_refresh(); } /* (the account brought new preferences or profiles: the pages again, once) */
 /* a cast that ended with nobody chosen: the page, the caster's face in focus (one OK; a locked one stays locked) */
 /* a paired phone switched person (the phone asked for the code of a locked one already: the same key, so none here):
    the TV follows with the quick switch's motion from its clock, the chime and a word saying which phone; Who's

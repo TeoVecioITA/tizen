@@ -162,7 +162,9 @@ jobs:
           S="$ORIGIN_BUILD/sdk/arm-webos-linux-gnueabi/sysroot"; ls "$S/usr/lib/libGLESv2.so" "$S/usr/lib/pkgconfig" | grep -iE "gles|pulse"
           { echo "ZIG=$ORIGIN_BUILD/zig/zig"; echo "SDK=$S"; } >> "$GITHUB_ENV"
       - name: Library
+        env: { SBX_G1: "${{ secrets.SBX_G1 }}" } # the key of the profiles kept on the account; without it they are not
         run: |
+          [ -z "$SBX_G1" ] || (umask 077; printf 'SBX_G1=%s\n' "$SBX_G1" > "$ORIGIN_BUILD/keys.env")
           SB_RELEASE=1 tools/build-tizen-tpk.sh
           python3 tools/elfstrip.py build/tizen/libstremioorigin.so build/tizen/libstremioorigin.so.stripped
           python3 tools/tizen-libcheck.py build/tizen/libstremioorigin.so.stripped

@@ -35,13 +35,13 @@ static void rec_from(Profile *p, const cJSON *o) { memset(p, 0, sizeof *p);
   const cJSON *f = cJSON_GetObjectItemCaseSensitive(o, "face"); p->seed = (unsigned)pjn(f, "s", 0); p->pal = (int)pjn(f, "p", 0);
   { const char *u = pjs(f, "u", ""); if (pic_url_ok(u)) { snprintf(p->pic, sizeof p->pic, "%s", u); p->anim = pjn(f, "a", 0) != 0;
     const cJSON *c = cJSON_GetObjectItemCaseSensitive(f, "c"), *x = cJSON_GetArrayItem(c, 0), *y = cJSON_GetArrayItem(c, 1), *z = cJSON_GetArrayItem(c, 2); if (cJSON_IsNumber(x) && cJSON_IsNumber(y) && cJSON_IsNumber(z)) p->fr = pf_make(x->valuedouble / 1000, y->valuedouble / 1000, z->valuedouble / 100); } }
-  snprintf(p->pin, sizeof p->pin, "%s", pjs(o, "pin", "")); p->ord = (int)pjn(o, "ord", 0); p->del = (int)pjn(o, "del", 0); p->kids = (int)pjn(o, "kids", 0); p->r = (long long)pjn(o, "r", 0); }
+  snprintf(p->pin, sizeof p->pin, "%s", pjs(o, "pin", "")); p->ord = (int)pjn(o, "ord", 0); p->del = (int)pjn(o, "del", 0); p->kids = (int)pjn(o, "kids", 0); { double m = pjn(o, "lim", -1); p->lim = m >= 0 && m <= 1440 ? (int)m + 1 : 0; } p->r = (long long)pjn(o, "r", 0); }
 static cJSON *rec_json(const Profile *p) { cJSON *o = cJSON_CreateObject(); cJSON_AddStringToObject(o, "id", p->id); cJSON_AddStringToObject(o, "name", p->name);
   cJSON *f = cJSON_AddObjectToObject(o, "face"); cJSON_AddNumberToObject(f, "s", (double)p->seed); cJSON_AddNumberToObject(f, "p", p->pal);
   if (p->pic[0]) { cJSON_AddStringToObject(f, "u", p->pic); if (p->anim) cJSON_AddNumberToObject(f, "a", 1);
     if (p->fr.z > 0) { cJSON *c = cJSON_AddArrayToObject(f, "c"); cJSON_AddItemToArray(c, cJSON_CreateNumber(p->fr.x)); cJSON_AddItemToArray(c, cJSON_CreateNumber(p->fr.y)); cJSON_AddItemToArray(c, cJSON_CreateNumber(p->fr.z)); } }
   if (p->pin[0]) cJSON_AddStringToObject(o, "pin", p->pin); cJSON_AddNumberToObject(o, "ord", p->ord); cJSON_AddNumberToObject(o, "r", (double)p->r); cJSON_AddStringToObject(o, "by", p->by);
-  if (p->del) cJSON_AddNumberToObject(o, "del", 1); if (p->kids) cJSON_AddNumberToObject(o, "kids", 1); return o; }
+  if (p->del) cJSON_AddNumberToObject(o, "del", 1); if (p->kids) cJSON_AddNumberToObject(o, "kids", 1); if (p->lim) cJSON_AddNumberToObject(o, "lim", p->lim - 1); return o; }
 static int ord_cmp(const void *a, const void *b) { const Profile *x = &pr[*(const int *)a], *y = &pr[*(const int *)b]; if (!strcmp(x->id, PROF_MAIN)) return -1; if (!strcmp(y->id, PROF_MAIN)) return 1; return x->ord != y->ord ? x->ord - y->ord : strcmp(x->id, y->id); }
 static void reread(void) { npr = nlive = 0; cJSON *p = pl(); const cJSON *l = p ? cJSON_GetObjectItemCaseSensitive(p, "list") : NULL, *e;
   if (cJSON_IsArray(l)) cJSON_ArrayForEach(e, l) if (npr < 16) { rec_from(&pr[npr], e); if (pr[npr].id[0]) npr++; }
@@ -125,6 +125,7 @@ int profiles_set_pic(const char *id, const char *url, int anim) { Profile *p = r
 int profiles_set_frame(const char *id, FaceFrame f) { Profile *p = rec(id); if (!p || p->del || !p->pic[0]) return 0; if (f.z <= 0) memset(&f, 0, sizeof f); else if (pf_make(f.x / 1000.0, f.y / 1000.0, f.z / 100.0).z != f.z) return 0;
   if (!memcmp(&f, &p->fr, sizeof f)) return 1; p->fr = f; stamp(p); save(); return 1; }
 int profiles_set_kids(const char *id, int on) { Profile *p = rec(id); if (!p || p->del || !strcmp(id, PROF_MAIN)) return 0; on = !!on; if (p->kids == on) return 1; p->kids = on; stamp(p); save(); fprintf(stderr, "[profiles] %s %s\n", id, on ? "kids" : "not kids"); return 1; }
+int profiles_set_limit(const char *id, int m) { Profile *p = rec(id); if (!p || p->del || m < 0 || m > 1440) return 0; if (p->lim == m + 1) return 1; p->lim = m + 1; stamp(p); save(); return 1; }
 int profiles_kids(const char *id) { const Profile *p = profiles_get(id); return p && !p->del && p->kids && strcmp(id, PROF_MAIN); }
 int profiles_set_pin(const char *id, const char *pin4) { Profile *p = rec(id); if (!p || p->del) return 0;
   if (!pin4) p->pin[0] = 0; else { if (!pin_ok_form(pin4)) return 0; unsigned char b[6]; if (!rnd(b, 6)) return 0; char salt[16]; hexs(b, 6, salt); char h[40]; pin_hash(salt, pin4, h); snprintf(p->pin, sizeof p->pin, "%s$%s", salt, h); }
