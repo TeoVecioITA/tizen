@@ -1,2 +1,1 @@
-pr/second-subtitles
-pr/tell-me-when
+pr/kids-time-a-day
