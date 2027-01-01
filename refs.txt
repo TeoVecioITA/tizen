@@ -1,4 +1,6 @@
-pr/subtitles-all-tracks
-pr/samsung-pause-and-jumps
-pr/second-subtitles
-pr/audio-delay
+pr/home-trailers-2
+pr/translated-titles
+pr/kids-profiles
+pr/kids-time-a-day
+pr/your-year
+pr/copy-of-a-profile
