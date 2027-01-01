@@ -1,0 +1,23 @@
+1920x1080 from 1920x1080: between two orders 0.00 % at most
+1920x1080 from 640x360: between two orders 0.00 % at most
+1280x720 from 1920x1080: between two orders 0.00 % at most
+1280x720 from 640x360: between two orders 0.00 % at most
+1920x800 from 1920x809: between two orders 0.03 % at most
+1920x800 from 640x360: between two orders 1.09 % at most
+1920x804 from 1920x809: between two orders 0.02 % at most
+1920x804 from 640x360: between two orders 1.07 % at most
+1920x1038 from 1920x1038: between two orders 0.00 % at most
+1920x1038 from 640x360: between two orders 0.15 % at most
+1920x816 from 1920x816: between two orders 0.00 % at most
+1920x816 from 640x360: between two orders 1.02 % at most
+1920x784 from 1920x809: between two orders 0.10 % at most
+1920x784 from 640x360: between two orders 1.16 % at most
+854x480 from 1920x1079: between two orders 0.01 % at most
+854x480 from 640x360: between two orders 0.01 % at most
+1440x1080 from 1920x1080: between two orders 0.90 % at most
+1440x1080 from 640x360: between two orders 1.04 % at most
+3840x2160 from 1920x1080: between two orders 0.00 % at most
+3840x2160 from 640x360: between two orders 0.00 % at most
+720x1280 from 1920x1080: between two orders 3.83 % at most
+720x1280 from 640x360: between two orders 3.77 % at most
+trailerzoom: 1462 checks, 0 failed

@@ -1,0 +1,45 @@
+In file included from /home/runner/work/tizen/tizen/app/tests/kids/test_exit.c:3:
+/home/runner/work/tizen/tizen/app/src/screens/whos.c: In function ‘start_text’:
+/home/runner/work/tizen/tizen/app/src/screens/whos.c:81:67: warning: implicit declaration of function ‘SDL_StartTextInput’ [-Wimplicit-function-declaration]
+   81 | static void start_text(int on) { if (plat_text_input()) { if (on) SDL_StartTextInput(); else SDL_StopTextInput(); } else if (on) osk_open(&W.osk); else osk_close(&W.osk); W.typing = on; }
+      |                                                                   ^~~~~~~~~~~~~~~~~~
+/home/runner/work/tizen/tizen/app/src/screens/whos.c:81:94: warning: implicit declaration of function ‘SDL_StopTextInput’ [-Wimplicit-function-declaration]
+   81 | static void start_text(int on) { if (plat_text_input()) { if (on) SDL_StartTextInput(); else SDL_StopTextInput(); } else if (on) osk_open(&W.osk); else osk_close(&W.osk); W.typing = on; }
+      |                                                                                              ^~~~~~~~~~~~~~~~~
+/home/runner/work/tizen/tizen/app/src/screens/whos.c: In function ‘draw_edit’:
+/home/runner/work/tizen/tizen/app/src/screens/whos.c:329:3: warning: missing initializer for field ‘turn’ of ‘FaceLife’ [-Wmissing-field-initializers]
+  329 |   float fx = W.efx + (tx - W.efx) * kf, fy = W.efy + (ty - W.efy) * kf, fd = W.efd + (ED_FACE - W.efd) * kf; FaceLife l = { 0, 0.15f, 0, 0 }; /* (it grows out of its tile into its place) */
+      |   ^~~~~
+In file included from /home/runner/work/tizen/tizen/app/src/screens/whos.c:18:
+/home/runner/work/tizen/tizen/app/src/ui/face.h:14:138: note: ‘turn’ declared here
+   14 | typedef struct { float lookX, lookY; /* -1..1: where the eyes look */ float blink; /* 0 open .. 1 shut */ float squint; /* 0..1 */ float turn; /* -1..1: the head turned inside its disc (a shake: no) */ } FaceLife;
+      |                                                                                                                                          ^~~~
+/home/runner/work/tizen/tizen/app/src/screens/whos.c: In function ‘draw_’:
+/home/runner/work/tizen/tizen/app/src/screens/whos.c:383:3: warning: missing initializer for field ‘turn’ of ‘FaceLife’ [-Wmissing-field-initializers]
+  383 |   const Profile *p = profiles_get(W.chosen); if (!p) return; FaceLife l = { 0, 0.15f, 0, 0 };
+      |   ^~~~~
+/home/runner/work/tizen/tizen/app/src/ui/face.h:14:138: note: ‘turn’ declared here
+   14 | typedef struct { float lookX, lookY; /* -1..1: where the eyes look */ float blink; /* 0 open .. 1 shut */ float squint; /* 0..1 */ float turn; /* -1..1: the head turned inside its disc (a shake: no) */ } FaceLife;
+      |                                                                                                                                          ^~~~
+/home/runner/work/tizen/tizen/app/src/screens/whos.c: In function ‘whos_bar_face’:
+/home/runner/work/tizen/tizen/app/src/screens/whos.c:397:3: warning: missing initializer for field ‘turn’ of ‘FaceLife’ [-Wmissing-field-initializers]
+  397 |   float dd = d * (1 + 0.06f * focus); FaceLife l = { lx, 0.1f, bl, 0 }; face_draw(p->seed, p->pal, cx, cy, dd, &l, 1);
+      |   ^~~~~
+/home/runner/work/tizen/tizen/app/src/ui/face.h:14:138: note: ‘turn’ declared here
+   14 | typedef struct { float lookX, lookY; /* -1..1: where the eyes look */ float blink; /* 0 open .. 1 shut */ float squint; /* 0..1 */ float turn; /* -1..1: the head turned inside its disc (a shake: no) */ } FaceLife;
+      |                                                                                                                                          ^~~~
+/home/runner/work/tizen/tizen/app/src/screens/whos.c: In function ‘swap_draw_’:
+/home/runner/work/tizen/tizen/app/src/screens/whos.c:415:3: warning: missing initializer for field ‘turn’ of ‘FaceLife’ [-Wmissing-field-initializers]
+  415 |   FaceLife l = { 0, 0.12f, 0, 0 }; face_draw(p->seed, p->pal, x, y, d * (1 + 0.015f * br), &l, 1);
+      |   ^~~~~~~~
+/home/runner/work/tizen/tizen/app/src/ui/face.h:14:138: note: ‘turn’ declared here
+   14 | typedef struct { float lookX, lookY; /* -1..1: where the eyes look */ float blink; /* 0 open .. 1 shut */ float squint; /* 0..1 */ float turn; /* -1..1: the head turned inside its disc (a shake: no) */ } FaceLife;
+      |                                                                                                                                          ^~~~
+/home/runner/work/tizen/tizen/app/src/screens/whos.c: In function ‘whos_player_badge’:
+/home/runner/work/tizen/tizen/app/src/screens/whos.c:502:3: warning: missing initializer for field ‘turn’ of ‘FaceLife’ [-Wmissing-field-initializers]
+  502 |   gfx_opacity_push(a); gfx_rrect(x, y, w, h, h / 2, RGBA(14, 12, 22, 190)); FaceLife l = { 0, 0.1f, 0, 0 };
+      |   ^~~~~~~~~~~~~~~~
+/home/runner/work/tizen/tizen/app/src/ui/face.h:14:138: note: ‘turn’ declared here
+   14 | typedef struct { float lookX, lookY; /* -1..1: where the eyes look */ float blink; /* 0 open .. 1 shut */ float squint; /* 0..1 */ float turn; /* -1..1: the head turned inside its disc (a shake: no) */ } FaceLife;
+      |                                                                                                                                          ^~~~
+47 checks, 0 failed

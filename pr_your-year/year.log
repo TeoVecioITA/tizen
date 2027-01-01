@@ -1,0 +1,15 @@
+6 checks, 0 failed
+/home/runner/work/tizen/tizen/app/src/screens/yearcard.c:29:51: runtime error: left shift of 185 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/yearcard.c:29:159: runtime error: left shift of 130 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/yearcard.c:29:202: runtime error: left shift of 248 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/yearcard.c:30:101: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/yearcard.c:31:163: runtime error: left shift of 210 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/yearcard.c:32:273: runtime error: left shift of 150 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/yearcard.c:35:226: runtime error: left shift of 165 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/yearcard.c:35:134: runtime error: left shift of 255 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/yearcard.c:38:426: runtime error: left shift of 140 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/yearcard.c:25:118: runtime error: left shift of 150 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/yearcard.c:26:176: runtime error: left shift of 240 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/src/screens/yearcard.c:40:171: runtime error: left shift of 170 by 24 places cannot be represented in type 'int'
+/home/runner/work/tizen/tizen/app/tests/svg/svg.h:46:376: runtime error: left shift of 230 by 24 places cannot be represented in type 'int'
+1872 checks, 0 failed

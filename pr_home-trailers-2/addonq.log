@@ -1,0 +1,44 @@
+In file included from /home/runner/work/tizen/tizen/app/src/core/addons.c:3,
+                 from /home/runner/work/tizen/tizen/app/tests/addonq/test.c:5:
+/home/runner/work/tizen/tizen/app/src/core/json.h: In function ‘js_numstr’:
+/home/runner/work/tizen/tizen/app/src/core/json.h:19:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   19 |   if (cJSON_IsNumber(v)) return v->valuedouble; if (cJSON_IsString(v) && v->valuestring) { char *e; double d = strtod(v->valuestring, &e); return e != v->valuestring ? d : def; } return def; }
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/json.h:19:49: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   19 |   if (cJSON_IsNumber(v)) return v->valuedouble; if (cJSON_IsString(v) && v->valuestring) { char *e; double d = strtod(v->valuestring, &e); return e != v->valuestring ? d : def; } return def; }
+      |                                                 ^~
+/home/runner/work/tizen/tizen/app/src/core/addons.c: In function ‘addon_query’:
+/home/runner/work/tizen/tizen/app/src/core/addons.c:35:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   35 |   if (!cap) return; out[0] = 0; const char *u = js_str(ad, "transportUrl", ""), *m = strstr(u, "/manifest.json"); if (!m) return;
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/addons.c:35:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   35 |   if (!cap) return; out[0] = 0; const char *u = js_str(ad, "transportUrl", ""), *m = strstr(u, "/manifest.json"); if (!m) return;
+      |                     ^~~
+/home/runner/work/tizen/tizen/app/src/core/addons.c: In function ‘serves’:
+/home/runner/work/tizen/tizen/app/src/core/addons.c:53:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   53 |   if (!ad || !sb_addon_on(ad)) return 0; const cJSON *man = js_obj(ad, "manifest"), *res = js_arr(man, "resources"), *r; if (!res) return 0;
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/addons.c:53:42: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   53 |   if (!ad || !sb_addon_on(ad)) return 0; const cJSON *man = js_obj(ad, "manifest"), *res = js_arr(man, "resources"), *r; if (!res) return 0;
+      |                                          ^~~~~
+/home/runner/work/tizen/tizen/app/src/core/addons.c: In function ‘addon_cat_extra’:
+/home/runner/work/tizen/tizen/app/src/core/addons.c:82:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   82 |   if (req) *req = 0; if (opts) *opts = NULL; if (optsLimit) *optsLimit = 1;
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/addons.c:82:22: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   82 |   if (req) *req = 0; if (opts) *opts = NULL; if (optsLimit) *optsLimit = 1;
+      |                      ^~
+/home/runner/work/tizen/tizen/app/src/core/addons.c:85:7: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   85 |       if (req) *req = js_bool(e, "isRequired", 0); const cJSON *o = js_arr(e, "options"); if (opts) *opts = o && cJSON_GetArraySize(o) ? o : NULL;
+      |       ^~
+/home/runner/work/tizen/tizen/app/src/core/addons.c:85:52: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   85 |       if (req) *req = js_bool(e, "isRequired", 0); const cJSON *o = js_arr(e, "options"); if (opts) *opts = o && cJSON_GetArraySize(o) ? o : NULL;
+      |                                                    ^~~~~
+/home/runner/work/tizen/tizen/app/src/core/addons.c:91:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   91 |   if (!sup || !has_str(sup, name)) return 0; if (req && rq) *req = has_str(rq, name); return 1;
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/core/addons.c:91:46: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   91 |   if (!sup || !has_str(sup, name)) return 0; if (req && rq) *req = has_str(rq, name); return 1;
+      |                                              ^~
+[addon] Addon: the query after its address is too long (699): left out
+addonq: 13 cases passed
