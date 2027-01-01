@@ -12,6 +12,8 @@
 
 <p align="center"><em>Stremio™ is a trademark of its owner. Stremio Origin is independent and unofficial, and is not affiliated with, endorsed by or sponsored by Stremio. Samsung is a trademark of its owner; its logo only shows which platform this is for.</em></p>
 
+<p align="center"><em>The names and logos of the streaming services in this fork’s Discover are trademarks of their owners. They only show which service a folder is about. This app is not affiliated with, endorsed by or sponsored by any of them, and what it plays comes from your own addons, not from those services.</em></p>
+
 <p align="center">You bring your own Stremio account and your own addons. The app ships empty and plays only the stream links your addons return.</p>
 
 ## Features
