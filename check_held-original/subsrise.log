@@ -1,0 +1,12 @@
+FAIL line 30: styled: position 8, controls to 420: raised by 0.00 %, not 38.89
+FAIL line 30: styled: position 8, controls to 200: raised by 0.00 %, not 18.52
+FAIL line 30: styled: position 8, controls to 669: raised by 0.00 %, not 62.00
+FAIL line 30: styled: position 8, controls to 420: raised by 0.00 %, not 35.00
+FAIL line 33: pictures: controls to 420: at 80 and 960, not 80 and 610
+FAIL line 33: pictures: controls to 420: at 900 and 960, not 550 and 610
+FAIL line 33: pictures: controls to 200: at 900 and 960, not 770 and 830
+FAIL line 36: a face: a press is not an OK going down, so nothing can be held
+FAIL line 37: a face: the release is not an OK coming up
+FAIL line 36: a source: a press is not an OK going down, so nothing can be held
+FAIL line 37: a source: the release is not an OK coming up
+20 checks, 11 failed
