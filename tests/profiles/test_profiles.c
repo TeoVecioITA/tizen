@@ -332,6 +332,7 @@ static void test_pic(void) {
     CHECK(profiles_get(b)->fr.x == 400 && profiles_get(b)->fr.y == 250 && profiles_get(b)->fr.z == 150, "the frame read back"); CHECK(profiles_set_frame(b, f) && profiles_get(b)->r == r1, "the same frame: nothing to tell"); CHECK(!profiles_set_frame(b, far) && profiles_get(b)->fr.z == 150, "no such frame");
     CHECK(profiles_set_pic(b, "https://a.b/d.png", 0) && profiles_get(b)->fr.z == 0, "another picture: its frame is not the last one's"); CHECK(profiles_set_frame(b, f) && profiles_set_frame(b, none) && profiles_get(b)->fr.z == 0, "Reset"); }
   CHECK(profiles_set_pic(b, "", 1) && !profiles_get(b)->pic[0] && !profiles_get(b)->anim, "back to the drawn one");
+  CHECK(profiles_set_face(b, 1003, 7) && profiles_get(b)->seed == 1003, "an object (ui/face.h FACE_OBJ0): its seed kept whole"); CHECK(profiles_set_face(b, 3, 7) && profiles_get(b)->seed == 3, "and a character again");
   cJSON *e; cJSON_ArrayForEach(e, l) if (!strcmp(cJSON_GetObjectItem(e, "id")->valuestring, b)) { cJSON_SetNumberValue(cJSON_GetObjectItem(e, "r"), 900000); }
   CHECK(profiles_merge(l) == 1 && !strcmp(profiles_get(b)->pic, u) && profiles_get(b)->anim == 1, "a newer record from another device: its picture"); 
   cJSON_ArrayForEach(e, l) if (!strcmp(cJSON_GetObjectItem(e, "id")->valuestring, b)) { cJSON_SetNumberValue(cJSON_GetObjectItem(e, "r"), 900001); cJSON *f = cJSON_GetObjectItem(e, "face"); cJSON_ReplaceItemInObject(f, "u", cJSON_CreateString("javascript:alert(1)")); }

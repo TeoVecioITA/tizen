@@ -16,6 +16,11 @@ static const char *dir, *lang = "it"; static char titles[8], posters[8]; static 
 const char *store_data_dir(void) { return dir; }
 const char *store_get(const char *k, const char *def) { const char *v = !strcmp(k, "tmdbTitles") ? titles : !strcmp(k, "tmdbPosters") ? posters : ""; return *v ? v : def; }
 void store_set(const char *k, const char *v) { (void)k; (void)v; }
+static char rAll[8], rNot[200], who[12] = "main"; static int people = 1;
+const char *store_root_get(const char *k, const char *def) { const char *v = !strcmp(k, "tmdbAll") ? rAll : !strcmp(k, "tmdbNot") ? rNot : ""; return *v ? v : def; }
+void store_root_set(const char *k, const char *v) { if (!strcmp(k, "tmdbAll")) snprintf(rAll, sizeof rAll, "%s", v); else snprintf(rNot, sizeof rNot, "%s", v); }
+const char *profiles_active(void) { return who; }
+int profiles_on(void) { return people; }
 const char *i18n_lang(void) { return lang; }
 double app_now(void) { return frame / 60.0; }
 unsigned app_frame(void) { return frame; }
@@ -68,7 +73,18 @@ int main(int argc, char **argv) {
   set("true", "true"); film(1, 1, "on again"); series(1, 1, "on again");
   CHECK(asked == n, "TMDB was asked %d more times: a switch must use what is kept", asked - n);
   g = tmdb_generation(); for (int i = 0; i < 5; i++) frame++, tmdb_wanted("tt1000001"); CHECK(tmdb_generation() == g, "nothing changed, nothing starts again");
+  /* the key for some profiles only */
+  #define GO(id) do { snprintf(who, sizeof who, "%s", id); frame++; } while (0)
+  g = tmdb_generation(); CHECK(tmdb_all() && tmdb_for("main") && tmdb_for("aaaaaaa1"), "every profile has the key to begin with"); GO("aaaaaaa1"); CHECK(tmdb_has_key() && tmdb_generation() == g, "a switch between two that have it starts nothing again"); GO("main");
+  tmdb_set_for("aaaaaaa1", 0); CHECK(tmdb_for("aaaaaaa1"), "picked out, and still every profile"); tmdb_set_all(0); CHECK(!tmdb_for("aaaaaaa1") && tmdb_for("main") && tmdb_for("aaaaaaa2") && tmdb_for("aaaaaaa"), "the one without");
+  CHECK(tmdb_has_key() && tmdb_generation() == g, "main keeps it, untouched"); GO("aaaaaaa1"); CHECK(!tmdb_has_key() && tmdb_has_own(), "the other: no key, while one is here"); CHECK(tmdb_generation() != g, "the screens are told"); CHECK(!tmdb_wanted("tt1000001"), "nothing looked up");
+  { char u[900], h[500]; CHECK(!tmdb_call("/movie/1", u, sizeof u, h, sizeof h) && !tmdb_call_any("/movie/1", u, sizeof u, h, sizeof h), "no call goes out with it"); }
+  tmdb_set_for("aaaaaaa1", 1); CHECK(tmdb_has_key(), "given back at once, in the same frame"); CHECK(!rNot[0], "nobody left out: \"%s\"", rNot);
+  tmdb_set_for("aaaaaaa1", 0); tmdb_set_for("aaaaaaa2", 0); tmdb_set_for("main", 0); tmdb_set_for("aaaaaaa2", 0); CHECK(!strcmp(rNot, "aaaaaaa1,main,aaaaaaa2"), "who goes without: \"%s\"", rNot);
+  tmdb_set_for("main", 1); CHECK(!strcmp(rNot, "aaaaaaa1,aaaaaaa2"), "one taken from the middle: \"%s\"", rNot); people = 0; frame++; CHECK(tmdb_has_key(), "no profiles: the key is for whoever is here"); people = 1;
+  GO("aaaaaaa1"); tmdb_set_all(1); CHECK(tmdb_has_key(), "every profile again"); GO("main"); film(1, 1, "after the switches");
   lang = "en"; frame++; CHECK(!tmdb_wanted("tt1000001"), "English: no lookups"); CHECK(!strcmp(tmdb_title_lang(), "en"), "English: collections");
+  tmdb_key_clear(); CHECK(!tmdb_has_key() && !tmdb_has_own(), "removed, for everyone");
   if (bad) printf("%d of %d checks FAILED\n", bad, checks); else printf("all ok (%d checks)\n", checks);
   return bad != 0;
 }

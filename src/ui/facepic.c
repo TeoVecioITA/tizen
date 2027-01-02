@@ -9,7 +9,6 @@
 #include "ui/resample.h"
 #include "ui/widgets.h"
 #include "core/app.h"
-#include "core/i18n.h"
 #include "core/net.h"
 #include "core/store.h"
 #include <pthread.h>
@@ -18,7 +17,7 @@
 #include <string.h>
 
 #define BIG 400
-#define SMALL 160          /* (the grid's are 137 across under the highlight) */
+#define SMALL 160
 #define ANIM_FROM 80.0f    /* moving from this size up */
 
 /* ---- GIFs ---- */
@@ -79,12 +78,7 @@ void facepic_draw(const char *pic, int anim, const FaceFrame *f, unsigned seed, 
   else { if (!t || gfx_tex_fade(t) < 1) ph_circle(cx, cy, d / 2 - 1); else gfx_circle(cx, cy, d / 2 - 1, RGB(24, 22, 32)); if (t) gfx_image(t, x, y, d, d, 0, 0xffffffffu, 0, 0, 1, 1); }
   gfx_opacity_pop(); }
 void facepic_of(const Profile *p, float cx, float cy, float d, const FaceLife *l, float alpha) { facepic_draw(p->pic, p->anim, &p->fr, p->seed, p->pal, cx, cy, d, l, alpha); }
-int facepic_cell_state(const char *pic, const FaceFrame *f) { return still(pic, f, SMALL) ? 1 : state(pic, f, SMALL); }
 int facepic_ready(const char *pic, const FaceFrame *f) { return still(pic, f, BIG) != 0; }
-int facepic_cell(const char *pic, const FaceFrame *f, float cx, float cy, float d) {
-  GLuint t = still(pic, f, SMALL); if (!t) { if (state(pic, f, SMALL) < 0) return -1; ph_circle(cx, cy, d / 2 - 1); return 0; }
-  if (gfx_tex_fade(t) < 1) ph_circle(cx, cy, d / 2 - 1); else gfx_circle(cx, cy, d / 2 - 1, RGB(24, 22, 32)); /* (some are cut out, on nothing) */
-  gfx_image(t, cx - d / 2, cy - d / 2, d, d, 0, 0xffffffffu, 0, 0, 1, 1); return 1; }
 int facepic_adjust(const char *pic, const FaceFrame *f, float cx, float cy, float d, float alpha, float *aspect) {
   float as = 0, x0, y0, side, b = d * 1.16f; /* (clear of the name under it) */ GLuint t = img_get(pic, 800, 800, &as); if (!t || as <= 0) return 0; if (aspect) *aspect = as;
   pf_box(f, as, 1, &x0, &y0, &side); float k = d / side;
@@ -92,22 +86,6 @@ int facepic_adjust(const char *pic, const FaceFrame *f, float cx, float cy, floa
   gfx_image(t, cx - d / 2 - x0 * k, cy - d / 2 - y0 * k, as * k, k, 0, 0xffffffffu, 0, 0, 1, 1);
   gfx_ring_out(cx - d / 2, cy - d / 2, d, d, d / 2, d * 0.45f, RGBA(12, 11, 17, 190)); /* (over the square's corners too) */
   gfx_ring(cx - d / 2, cy - d / 2, d, d, d / 2, 3, WHITE_A(230)); gfx_clip_pop(); gfx_opacity_pop(); return 1; }
-
-/* ---- the characters' list: a day old at most, an older one when the network has none ---- */
-#ifndef PP_LIST
-#define PP_LIST "https://raw.githubusercontent.com/TeoVecioITA/tizen/characters/v2.json"
-#endif
-static PpList *list; static char listLang[12]; static int asking; static double failAt = -1;
-static int list_take(const char *json) { PpList *l = pp_parse(json, i18n_lang()); if (!l) return 0; pp_free(list); list = l; snprintf(listLang, sizeof listLang, "%s", i18n_lang()); return 1; }
-static int list_kept(long age) { size_t n = 0; char *b = (char *)cache_read(PP_LIST, age, &n), *z = b ? realloc(b, n + 1) : NULL; if (!z) { free(b); return 0; } z[n] = 0; int ok = list_take(z); free(z); return ok; }
-static void on_list(int st, const unsigned char *body, size_t len, void *ud) { (void)ud; asking = 0;
-  if (st == 200 && list_take((const char *)body)) { cache_write(PP_LIST, body, len); failAt = -1; return; }
-  if (!list_kept(0)) { failAt = app_now(); fprintf(stderr, "[faces] the characters did not come (%d)\n", st); } }
-const PpList *facepic_list(void) {
-  if (list && strcmp(listLang, i18n_lang())) { pp_free(list); list = NULL; if (list_kept(0)) return list; }
-  if (!list && !asking && (failAt < 0 || app_now() - failAt > 20) && !list_kept(86400)) { asking = 1; net_get(PP_LIST, on_list, NULL); }
-  return list; }
-int facepic_list_failed(void) { return !list && failAt >= 0; }
 
 /* ---- a link from the phone ---- */
 typedef struct { char url[PIC_URL]; int page, gif; void (*cb)(int, const char *, void *); void *ud; } Check;

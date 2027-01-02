@@ -1,6 +1,5 @@
-/* tests/profpics: the characters' list read (titles in the app's language, bad addresses left out, never past its room), links
-   (addresses, kinds of file, the picture a page shows for itself), and GIFs made here frame by frame: what each frame shows, their
-   times, starting again, cut-off and damaged files. With a file as its argument: that list must be whole (the weekly job's) */
+/* tests/profpics: links (addresses, kinds of file, the picture a page shows for itself), how a picture sits in its circle,
+   and GIFs made here frame by frame: what each frame shows, their times, starting again, cut-off and damaged files */
 #include "core/profpics.h"
 #include "ui/gif.h"
 #include <stdio.h>
@@ -8,25 +7,6 @@
 #include <string.h>
 static int fails, checks;
 #define CHECK(c, what) do { checks++; if (!(c)) { fails++; printf("FAIL %s (line %d)\n", what, __LINE__); } } while (0)
-
-static void test_list(void) {
-  const char *j = "{\"v\":1,\"sets\":[{\"k\":\"anime\",\"t\":[{\"n\":\"Attack on Titan\",\"l\":{\"it\":\"L'attacco dei giganti\"},\"c\":[{\"n\":\"Eren\",\"p\":\"https://a.b/e.jpg\"},{\"n\":\"Bad\",\"p\":\"file:///etc/x\"},{\"n\":\"Levi\",\"p\":\"https://a.b/l.jpg\",\"s\":\"https://a.b/ls.jpg\"},{\"n\":\"Odd\",\"p\":\"https://a.b/o.jpg\",\"s\":7}]},{\"n\":\"Empty\",\"c\":[]}]},"
-    "{\"k\":\"film\",\"t\":[{\"n\":\"Joker\",\"c\":[{\"n\":\"Batman\",\"p\":\"https://a.b/b.jpg\"}]}]},{\"k\":\"other\",\"t\":[{\"n\":\"X\",\"c\":[{\"n\":\"Y\",\"p\":\"https://a.b/y.jpg\"}]}]}]}";
-  PpList *l = pp_parse(j, "it"); int s = -1, t = -1, c = -1; CHECK(l, "a list"); if (!l) return;
-  CHECK(l->s[2].n == 1 && !strcmp(l->s[2].t[0].name, "L'attacco dei giganti"), "the title in Italian; one with nobody left out");
-  CHECK(l->s[2].t[0].n == 3 && !strcmp(l->s[2].t[0].c[1].name, "Levi"), "an address that is not one left out");
-  CHECK(!strcmp(l->s[2].t[0].c[1].small, "https://a.b/ls.jpg") && l->s[2].t[0].c[0].small == l->s[2].t[0].c[0].pic && !strcmp(l->s[2].t[0].c[2].small, "https://a.b/o.jpg"), "the small one, or the same");
-  CHECK(l->s[0].n == 1 && l->s[1].n == 0, "films in their place, no series");
-  CHECK(pp_find(l, "https://a.b/l.jpg", NULL, &s, &t, &c) && s == 2 && t == 0 && c == 1, "found by its picture"); CHECK(!pp_find(l, "https://a.b/none.jpg", NULL, &s, &t, &c) && !pp_find(l, "", NULL, &s, &t, &c) && !pp_find(NULL, "x", NULL, &s, &t, &c), "another is not");
-  { PpList *m = pp_parse("{\"v\":2,\"sets\":[{\"k\":\"film\",\"t\":[{\"n\":\"A\",\"c\":[{\"n\":\"\",\"p\":\"https://a.b/x.jpg\",\"f\":[0.2,0.3,3]},{\"n\":\"\",\"p\":\"https://a.b/x.jpg\",\"f\":[0.8,0.3,3]},{\"p\":\"https://a.b/y.jpg\"}]}]}]}", "it"); FaceFrame f = { 700, 350, 280 }, none = { 0, 0, 0 };
-    CHECK(m && m->s[0].t[0].n == 3 && !m->s[0].t[0].c[0].name[0], "nobody's name said"); CHECK(m && pp_find(m, "https://a.b/x.jpg", &f, &s, &t, &c) && c == 1, "two faces of one picture: the nearest, moved a little"); CHECK(m && pp_find(m, "https://a.b/x.jpg", &none, &s, &t, &c) && c == 0 && pp_find(m, "https://a.b/x.jpg", NULL, &s, &t, &c) && c == 0, "with no frame: the first"); pp_free(m); }
-  pp_free(l); l = pp_parse(j, "de"); CHECK(l && !strcmp(l->s[2].t[0].name, "Attack on Titan"), "no title in German: its own"); pp_free(l);
-  CHECK(!pp_parse(NULL, "it") && !pp_parse("", "it") && !pp_parse("<html>", "it") && !pp_parse("{}", "it") && !pp_parse("{\"sets\":[]}", "it") && !pp_parse("{\"sets\":[1,{\"k\":\"film\",\"t\":[2,{\"c\":3}]}]}", NULL), "not a list");
-  char *big = malloc(200000), *p = big; p += sprintf(p, "{\"sets\":[{\"k\":\"film\",\"t\":["); /* more than there is room for, names longer than theirs */
-  for (int a = 0; a < 20; a++) { p += sprintf(p, "%s{\"n\":\"", a ? "," : ""); for (int i = 0; i < 60; i++) p += sprintf(p, "\xc3\xa8"); p += sprintf(p, "\",\"c\":["); for (int b = 0; b < 20; b++) p += sprintf(p, "%s{\"n\":\"%02d-\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\xe6\x97\xa5\",\"p\":\"https://a.b/%d/%d\"}", b ? "," : "", b, a, b); p += sprintf(p, "]}"); }
-  sprintf(p, "]}]}"); l = pp_parse(big, NULL); CHECK(l && l->s[0].n == PP_TITLES && l->s[0].t[0].n == PP_CHARS, "no more than its room");
-  if (l) { size_t n = strlen(l->s[0].t[0].name), m = strlen(l->s[0].t[0].c[0].name); CHECK(n == 94 && m == 3 + 60, "long names cut at a whole character"); CHECK(!strcmp(l->s[0].t[11].c[11].pic, "https://a.b/11/11"), "the last one's address"); }
-  pp_free(l); free(big); }
 
 static void test_urls(void) {
   CHECK(pic_url_ok("https://i.imgur.com/a.gif") && pic_url_ok("HTTP://x.org/a?b=c&d=%20#e"), "addresses");
@@ -70,12 +50,9 @@ static void test_gif(void) { int w, h, ms; const unsigned char *f;
   g_head(); g_frame(0, 0, 8, 8, 1, 0, -1, 0); by(0x3b); g = gif_open(G, (size_t)gn); f = gif_next(g, &w, &h, &ms); CHECK(f && at(f, 1, 1) == 1 && gif_moves(g), "one frame: not known yet"); f = gif_next(g, &w, &h, &ms); CHECK(f && at(f, 1, 1) == 1 && !gif_moves(g), "one frame only: still"); gif_close(g);
   CHECK(!gif_open((const unsigned char *)"\x89PNG\r\n\x1a\n0123456789", 18) && !gif_open(G, 5) && !gif_open(NULL, 0), "not a GIF"); gif_close(NULL); }
 
-static int real(const char *file) { FILE *f = fopen(file, "rb"); if (!f) return 1; char *b = malloc(4 << 20); size_t n = fread(b, 1, (4 << 20) - 1, f); fclose(f); b[n] = 0; PpList *l = pp_parse(b, "it"); free(b); CHECK(l, "the list"); if (!l) return 1;
-  for (int s = 0; s < PP_SETS; s++) { CHECK(l->s[s].n >= 6, "titles enough"); for (int t = 0; t < l->s[s].n; t++) { CHECK(l->s[s].t[t].n >= 2, "faces enough"); for (int c = 0; c < l->s[s].t[t].n; c++) CHECK(l->s[s].t[t].c[c].f.z > 0, "each framed on its face"); printf("  %d %s: %d, %s\n", s, l->s[s].t[t].name, l->s[s].t[t].n, l->s[s].t[t].c[0].name); } } pp_free(l); return 0; }
 /* how a picture sits in its circle */
 static void test_frame(void) {
-  PpList *l = pp_parse("{\"sets\":[{\"k\":\"film\",\"t\":[{\"n\":\"A\",\"c\":[{\"n\":\"x\",\"p\":\"https://a.b/1\",\"f\":[0.4,0.25,1.5]},{\"n\":\"y\",\"p\":\"https://a.b/2\"},{\"n\":\"z\",\"p\":\"https://a.b/3\",\"f\":[0.4,7,1.5]},{\"n\":\"w\",\"p\":\"https://a.b/4\",\"f\":\"no\"}]}]}]}", "it");
-  CHECK(l && l->s[0].t[0].n == 4, "frame"); if (l) { const PpChar *c = l->s[0].t[0].c; CHECK(c[0].f.x == 400 && c[0].f.y == 250 && c[0].f.z == 150, "frame"); CHECK(!c[1].f.z && !c[2].f.z && !c[3].f.z, "frame"); pp_free(l); }
+  { FaceFrame f = pf_make(0.4, 0.25, 1.5); CHECK(f.x == 400 && f.y == 250 && f.z == 150, "frame"); CHECK(!pf_make(0.4, 7, 1.5).z && !pf_make(-0.1, 0.2, 1).z && !pf_make(0.4, 0.2, 90).z && !pf_make(0.4, 0.2, 0).z, "no such frame"); }
   float x, y, s; FaceFrame none = { 0, 0, 0 }; pf_box(&none, 200, 300, &x, &y, &s); CHECK(x == 0 && y == 0 && s == 200, "frame"); pf_box(NULL, 300, 200, &x, &y, &s); CHECK(x == 50 && y == 0 && s == 200, "frame");
   static const float W[] = { 200, 1600, 500, 230 }, H[] = { 300, 900, 500, 1000 };
   for (int i = 0; i < 4; i++) { float w = W[i], h = H[i], a, b, c; FaceFrame f = pf_said(&none, w, h); pf_box(&none, w, h, &a, &b, &c); pf_box(&f, w, h, &x, &y, &s); CHECK(x - a < w / 500 && a - x < w / 500 && y - b < h / 500 && b - y < h / 500 && s == c, "frame"); /* (said in numbers: the same place) */
@@ -89,5 +66,5 @@ static void test_frame(void) {
     CHECK(f.z == PF_FAR, "frame");
     for (int k = 0; k < 90; k++) f = pf_move(f, w, h, 0, 0, 1);
     CHECK(f.z == PF_NEAR, "frame"); } }
-int main(int argc, char **argv) { if (argc > 1) real(argv[1]); else { test_frame(); test_list(); test_urls(); test_page(); test_gif(); }
+int main(void) { test_frame(); test_urls(); test_page(); test_gif();
   printf(fails ? "%d of %d checks FAILED\n" : "all ok (%d checks)\n", fails ? fails : checks, checks); return fails ? 1 : 0; }

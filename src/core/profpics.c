@@ -1,8 +1,6 @@
-/* The characters' list and the links' answers (see profpics.h). */
+/* A profile's picture: its place in the circle, a link's answers (see profpics.h). */
 #include "core/profpics.h"
-#include "cJSON.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 
@@ -12,34 +10,6 @@ int pic_url_ok(const char *u) {
   if (!k || n <= k + 3 || n >= PIC_URL || u[k] == '/' || u[k] == '?' || u[k] == '#') return 0;
   for (const unsigned char *p = (const unsigned char *)u; *p; p++) if (*p <= 0x20 || *p == 0x7f || strchr("\"<>\\`", *p)) return 0;
   return 1; }
-
-/* ---- the list ---- */
-static const char *str(const cJSON *o, const char *k) { const cJSON *v = cJSON_GetObjectItemCaseSensitive(o, k); return cJSON_IsString(v) && v->valuestring ? v->valuestring : ""; }
-static void copy(char *out, size_t cap, const char *s) { size_t n = strlen(s); if (n >= cap) { n = cap - 1; while (n && ((unsigned char)s[n] & 0xc0) == 0x80) n--; } memcpy(out, s, n); out[n] = 0; } /* (whole characters) */
-PpList *pp_parse(const char *json, const char *lang) {
-  static const char *const K[PP_SETS] = { "film", "series", "anime" };
-  cJSON *j = json ? cJSON_Parse(json) : NULL; const cJSON *sets = cJSON_GetObjectItemCaseSensitive(j, "sets"), *s, *t, *c; PpList *l = NULL; size_t used = 0;
-  if (cJSON_IsArray(sets) && (l = calloc(1, sizeof *l)) && !(l->text = malloc(strlen(json) + 1))) { free(l); l = NULL; } /* (every address in it is shorter there than in the file) */
-  if (l) cJSON_ArrayForEach(s, sets) { int k = 0; while (k < PP_SETS && strcmp(K[k], str(s, "k"))) k++; if (k == PP_SETS || l->s[k].n) continue;
-    cJSON_ArrayForEach(t, cJSON_GetObjectItemCaseSensitive(s, "t")) { if (l->s[k].n == PP_TITLES) break; PpTitle *o = &l->s[k].t[l->s[k].n];
-      const char *own = lang ? str(cJSON_GetObjectItemCaseSensitive(t, "l"), lang) : ""; copy(o->name, sizeof o->name, *own ? own : str(t, "n")); o->n = 0;
-      cJSON_ArrayForEach(c, cJSON_GetObjectItemCaseSensitive(t, "c")) { if (o->n == PP_CHARS) break; const char *p = str(c, "p"), *m = str(c, "s"); if (!pic_url_ok(p)) continue;
-        PpChar *h = &o->c[o->n++]; copy(h->name, sizeof h->name, str(c, "n")); size_t n = strlen(p) + 1; h->pic = h->small = memcpy(l->text + used, p, n); used += n;
-        if (pic_url_ok(m)) { n = strlen(m) + 1; h->small = memcpy(l->text + used, m, n); used += n; }
-        const cJSON *f = cJSON_GetObjectItemCaseSensitive(c, "f"), *x = cJSON_GetArrayItem(f, 0), *y = cJSON_GetArrayItem(f, 1), *z = cJSON_GetArrayItem(f, 2); if (cJSON_IsNumber(x) && cJSON_IsNumber(y) && cJSON_IsNumber(z)) h->f = pf_make(x->valuedouble, y->valuedouble, z->valuedouble); }
-      if (o->n && o->name[0]) l->s[k].n++; } }
-  cJSON_Delete(j);
-  if (l && !l->s[0].n && !l->s[1].n && !l->s[2].n) { pp_free(l); l = NULL; }
-  return l; }
-void pp_free(PpList *l) { if (l) { free(l->text); free(l); } }
-int pp_find(const PpList *l, const char *pic, const FaceFrame *f, int *set, int *title, int *chr) {
-  if (!l || !pic || !*pic) return 0;
-  long best = -1;
-  for (int s = 0; s < PP_SETS; s++) for (int t = 0; t < l->s[s].n; t++) for (int c = 0; c < l->s[s].t[t].n; c++) {
-    const PpChar *h = &l->s[s].t[t].c[c]; if (strcmp(h->pic, pic)) continue;
-    long dx = f && f->z > 0 ? f->x - h->f.x : 0, dy = f && f->z > 0 ? f->y - h->f.y : 0, d = dx * dx + dy * dy; /* (one picture may have several of them in it: the nearest) */
-    if (best < 0 || d < best) { best = d; *set = s; *title = t; *chr = c; } }
-  return best >= 0; }
 
 /* ---- how a picture sits in its circle ---- */
 static float clampd(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
