@@ -182,8 +182,9 @@ const char *sb_user_id(void) { return "acct0007gggg"; }
 int sb_hidden_id(const char *id) { return id && profcarry_ours(id); }
 static int wait_posts(int want, int ms) { for (int i = 0; i < ms / 50; i++) { profcarry_tick(); if (posts >= want) { usleep(50 * 1000); return posts; } usleep(50 * 1000); } return posts; }
 static void feed(const cJSON *items) { cJSON *o = cJSON_CreateObject(); cJSON_AddItemToObject(o, "result", cJSON_Duplicate(items, 1)); char *t = cJSON_PrintUnformatted(o); cJSON_Delete(o); getCb(200, (const unsigned char *)t, strlen(t), getUd); free(t); }
+/* (the words looked for in sealed text are long ones: three letters come up in it by chance, and this failed now and then) */
 static void test_carry(void) {
-  fresh(); seed_account("acct0007gggg"); profsync_init(); profiles_account_enter("acct0007gggg"); char id[12]; profiles_add("Lee", 9, 4, id, sizeof id);
+  fresh(); seed_account("acct0007gggg"); profsync_init(); profiles_account_enter("acct0007gggg"); char id[12]; profiles_add("Leonardo", 9, 4, id, sizeof id);
   setenv("SB_PROFSYNC", "1", 1); posts = 0; wait_posts(1, 4000); CHECK(posts == 0 && !profcarry_on(), "a build without the secret: on, yet nothing written"); unsetenv("SB_PROFSYNC");
   { uint8_t sec[32]; for (int i = 0; i < 32; i++) sec[i] = (uint8_t)(200 - i); sbx_test_secret(sec); }
   setenv("SB_PROFSYNC", "0", 1); posts = 0; wait_posts(1, 1500); CHECK(posts == 0 && !profcarry_on(), "off: nothing written to the account"); unsetenv("SB_PROFSYNC");
@@ -199,17 +200,17 @@ static void test_carry(void) {
   { cJSON *e = carry_wrap("prefs:abc", NULL, "2026-11-18T10:00:00.000Z"); CHECK(e && !carry_unwrap(e, NULL, 0), "an emptied entry carries nothing"); cJSON_Delete(e); }
   setenv("SB_PROFSYNC", "1", 1); posts = 0; wait_posts(1, 5000); CHECK(posts == 0, "nothing written before the account's own entries were read"); /* (a start that wrote first put this device's list over the account's) */
   profcarry_fetch(); /* (the library's first answer: no entries of ours there, nothing to read) */ posts = 0; wait_posts(1, 8000);
-  CHECK(posts == 1 && strstr(lastBody, "\"type\":\"other\"") && !strstr(lastBody, "origin:") && !strstr(lastBody, "prefs") && !strstr(lastBody, "profiles") && !strstr(lastBody, id) && !strstr(lastBody, "Lee"), "on: written once after the quiet, nothing readable on the wire");
+  CHECK(posts == 1 && strstr(lastBody, "\"type\":\"other\"") && !strstr(lastBody, "origin:") && !strstr(lastBody, "prefs:") && !strstr(lastBody, "profiles") && !strstr(lastBody, id) && !strstr(lastBody, "Leonardo"), "on: written once after the quiet, nothing readable on the wire");
   posts = 0; wait_posts(1, 3000); CHECK(posts == 0, "on, nothing changed: nothing written again");
   /* entries from before the seal: read, merged, written sealed, emptied */
   profcarry_seen("origin:profiles", 1000); profcarry_fetch(); CHECK(getCb != NULL, "the old entry asked for");
-  { cJSON *lst = profiles_list_json(); cJSON *rec = cJSON_Parse("{\"id\":\"kimkimki\",\"name\":\"Kim\",\"face\":{\"s\":3,\"p\":2},\"ord\":5,\"r\":5,\"by\":\"zzzzzzzz\"}"); cJSON_AddItemToArray(lst, rec);
+  { cJSON *lst = profiles_list_json(); cJSON *rec = cJSON_Parse("{\"id\":\"kimkimki\",\"name\":\"Kimberly\",\"face\":{\"s\":3,\"p\":2},\"ord\":5,\"r\":5,\"by\":\"zzzzzzzz\"}"); cJSON_AddItemToArray(lst, rec);
     cJSON *payload = cJSON_CreateObject(); cJSON_AddNumberToObject(payload, "v", 1); cJSON_AddItemToObject(payload, "list", lst); char *txt = cJSON_PrintUnformatted(payload); cJSON_Delete(payload);
     cJSON *items = cJSON_CreateArray(); cJSON *old = cJSON_CreateObject(); cJSON_AddStringToObject(old, "_id", "origin:profiles"); cJSON_AddStringToObject(old, "name", txt); cJSON_AddStringToObject(old, "type", "other"); cJSON_AddItemToArray(items, old); free(txt);
     posts = 0; feed(items); cJSON_Delete(items); }
   CHECK(profiles_get("kimkimki") != NULL, "an old plain entry merged");
   wait_posts(1, 8000);
-  CHECK(posts == 1 && strstr(lastBody, "\"_id\":\"origin:profiles\",\"name\":\"\"") && !strstr(lastBody, "Kim"), "then written sealed, and the old one emptied");
+  CHECK(posts == 1 && strstr(lastBody, "\"_id\":\"origin:profiles\",\"name\":\"\"") && !strstr(lastBody, "Kimberly"), "then written sealed, and the old one emptied");
   /* a sealed entry read back (on the worker) */
   { cJSON *lst = profiles_list_json(); cJSON *rec = cJSON_Parse("{\"id\":\"annannan\",\"name\":\"Ann\",\"face\":{\"s\":4,\"p\":1},\"ord\":6,\"r\":5,\"by\":\"zzzzzzzz\"}"); cJSON_AddItemToArray(lst, rec);
     cJSON *payload = cJSON_CreateObject(); cJSON_AddNumberToObject(payload, "v", 1); cJSON_AddItemToObject(payload, "list", lst);
