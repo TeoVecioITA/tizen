@@ -7,7 +7,7 @@ one() { # <name> <command...>
   if [ $r = 0 ]; then echo "ok    $n  $((SECONDS - t)) s" | tee -a "$O/summary.txt"; else bad=$((bad + 1)); echo "FAIL  $n  (code $r)" | tee -a "$O/summary.txt"; tail -25 "$O/$n.log" | cut -c1-500; fi; }
 for d in tests/*/; do n=$(basename "$d"); [ -f "$d/run.sh" ] || continue
   case $n in
-    best|dts|face|picsubs|reports) echo "--    $n  (needs the Mac preview, or a file given by hand)" | tee -a "$O/summary.txt" ;;
+    best|dts|picsubs|reports) echo "--    $n  (needs the Mac preview, or a file given by hand)" | tee -a "$O/summary.txt" ;;
     homeslots|profiles|resample|forced|metarescue|proftrakt|sbx|taste|traktrows|traktwatch) one "$n" env PATH="$PWD/build/cl:$PATH" CC=clang bash "$d/run.sh" ;;
     calendar|catpick|topbar|folders|pick|still|eight|seven|four|more4) one "$n" env SB_ASAN=1 bash "$d/run.sh" "$O/pages" ;;
     picframe) one "$n" bash "$d/run.sh" "$O/pages" picture.png ;;
