@@ -47,6 +47,7 @@ int  sb_hidden_id(const char *id);   /* the app's own entries in the account (se
 void sb_sync_addons(void (*cb)(int changed, void *ud), void *ud); /* changed: 1 the list changed, 0 the same, -1 the account didn't answer, -2 signed out */
 void sb_addon_sync_counts(int *added, int *removed); /* the last sync's addons in and out */
 void sb_pull_library(void (*cb)(int changed, void *ud), void *ud);
+void sb_sync_within(unsigned ms);      /* pull if the last one is older than this: a page that shows what other devices change (the profiles) */
 void sb_sync_soon(int force);          /* pull if the last one was a while ago (core/sync.c: boards rebuild when it changed) */
 unsigned sb_lib_sync_age(void);        /* ms since the last library pull began (huge when none yet) */
 cJSON *sb_addons(void);                /* the installed addon list (array), including those off on this TV */
