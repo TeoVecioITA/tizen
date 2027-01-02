@@ -124,8 +124,8 @@ jobs:
       - name: Those pages, to look at
         if: always()
         run: for f in pages/*.svg; do echo "@@ $(basename "$f") $(gzip -9c "$f" | base64 -w0)"; done
-      - name: This week's characters, as published
-        run: curl -fsSL -m 20 -o v1.json https://raw.githubusercontent.com/TeoVecioITA/tizen/characters/v2.json && build/profpics_test v1.json
+      - name: The faces and objects, and the page to choose one
+        run: SB_ASAN=1 bash tests/face/run.sh && SB_ASAN=1 bash tests/facepage/run.sh pages
       - uses: actions/upload-artifact@v4
         with: { name: picpage, path: build/*page.html }
   sound:

@@ -379,7 +379,7 @@ static int clock_face_on(void) { return (clockLiquid || clockFaceAsk) && profile
 static float clockW(void) { return text_width(app_clock_12() ? "00:00 PM" : "00:00", CLOCK_PX, 600, -0.6f); }
 static float clockNameW; /* the name's room as the glass opens (focused) */
 /* how wide a name may open it: up to the tabs, whose words can be long (the clock's glass at rest is x wide from the edge) */
-static float clock_name_room(float W) { float a = SB_W, b = 0; for (int i = NAV_DISC; i <= NAV_DL; i++) if (topNav.chipW[i] > 0) { a = fminf(a, topNav.chipX[i]); b = fmaxf(b, topNav.chipX[i] + topNav.chipW[i]); }
+static float clock_name_room(float W) { float a = SB_W, b = 0; for (int i = NAV_DISC; i <= NAV_CAL; i++) if (topNav.chipW[i] > 0) { a = fminf(a, topNav.chipX[i]); b = fmaxf(b, topNav.chipX[i] + topNav.chipW[i]); }
   float rest = W + 2 * CLOCK_PAD + CLOCK_FACE + CLOCK_IN, room = app_rtl() ? a - (CLOCK_R - CLOCK_PAD + rest) : SB_W - CLOCK_R + CLOCK_PAD - rest - b; return fmaxf(room - 32, 120); }
 void app_clock_face_slot(float *cx, float *cy, float *d) { float W0 = text_width("00:00", CLOCK_PX, 600, -0.6f), right = app_rtl() ? CLOCK_R + W0 : SB_W - CLOCK_R, W = clockW(), ph = CLOCK_PH, py = 50 - ph / 2;
   *d = CLOCK_FACE; *cy = py + ph / 2; *cx = app_rtl() ? right + CLOCK_PAD + clockNameW + CLOCK_FACE / 2 : right - W - CLOCK_PAD - clockNameW - CLOCK_FACE / 2; } /* (as app_clock_draw puts it) */
