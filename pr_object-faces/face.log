@@ -1,0 +1,20 @@
+In file included from /home/runner/work/tizen/tizen/app/src/ui/gfx.h:9,
+                 from /home/runner/work/tizen/tizen/app/tests/face/test_face.c:4:
+/home/runner/work/tizen/tizen/app/src/ui/gl.h:7:12: fatal error: OpenGL/gl.h: No such file or directory
+    7 | #  include <OpenGL/gl.h>
+      |            ^~~~~~~~~~~~~
+compilation terminated.
+In file included from /home/runner/work/tizen/tizen/app/src/ui/gfx.h:9,
+                 from /home/runner/work/tizen/tizen/app/src/ui/facekit.h:5,
+                 from /home/runner/work/tizen/tizen/app/src/ui/face.c:7:
+/home/runner/work/tizen/tizen/app/src/ui/gl.h:7:12: fatal error: OpenGL/gl.h: No such file or directory
+    7 | #  include <OpenGL/gl.h>
+      |            ^~~~~~~~~~~~~
+compilation terminated.
+In file included from /home/runner/work/tizen/tizen/app/src/ui/gfx.h:9,
+                 from /home/runner/work/tizen/tizen/app/src/ui/facekit.h:5,
+                 from /home/runner/work/tizen/tizen/app/src/ui/objface.c:6:
+/home/runner/work/tizen/tizen/app/src/ui/gl.h:7:12: fatal error: OpenGL/gl.h: No such file or directory
+    7 | #  include <OpenGL/gl.h>
+      |            ^~~~~~~~~~~~~
+compilation terminated.
