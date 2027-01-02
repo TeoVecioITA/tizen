@@ -161,6 +161,12 @@ jobs:
           echo 'import sys' > tizen/tools/elfcheck.py
           S="$ORIGIN_BUILD/sdk/arm-webos-linux-gnueabi/sysroot"; ls "$S/usr/lib/libGLESv2.so" "$S/usr/lib/pkgconfig" | grep -iE "gles|pulse"
           { echo "ZIG=$ORIGIN_BUILD/zig/zig"; echo "SDK=$S"; } >> "$GITHUB_ENV"
+      - name: The account key's fingerprint (the TV's and the PC's must be the same one)
+        shell: bash
+        env: { SBX_G1: "${{ secrets.SBX_G1 }}" }
+        run: |
+          k="$(printf '%s' "$SBX_G1" | tr -d '[:space:]')"; f=none; [ -z "$k" ] || f="$(printf 'account key:%s' "$k" | sha256sum | cut -c1-8)"
+          echo "::notice title=account key::$f, ${#k} characters"
       - name: Library
         env: { SBX_G1: "${{ secrets.SBX_G1 }}" } # the key of the profiles kept on the account; without it they are not
         run: |
