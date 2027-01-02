@@ -1,0 +1,57 @@
+In file included from /home/runner/work/tizen/tizen/app/src/ui/face.c:7:
+/home/runner/work/tizen/tizen/app/src/ui/facekit.h: In function ‘K’:
+/home/runner/work/tizen/tizen/app/src/ui/facekit.h:47:5: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   47 |     if (t >= 1 || ++n >= 12) break; t += k * fmaxf(r, 0.012f) / L; if (t > 1) t = 1; } }
+      |     ^~
+/home/runner/work/tizen/tizen/app/src/ui/facekit.h:47:37: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   47 |     if (t >= 1 || ++n >= 12) break; t += k * fmaxf(r, 0.012f) / L; if (t > 1) t = 1; } }
+      |                                     ^
+/home/runner/work/tizen/tizen/app/src/ui/face.c: In function ‘character’:
+/home/runner/work/tizen/tizen/app/src/ui/face.c:64:7: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   64 |       if (LV) whiskers(0.31f, 0.4f, 0.22f, fade(mo, 0.45f)); break; }
+      |       ^~
+/home/runner/work/tizen/tizen/app/src/ui/face.c:64:62: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   64 |       if (LV) whiskers(0.31f, 0.4f, 0.22f, fade(mo, 0.45f)); break; }
+      |                                                              ^~~~~
+/home/runner/work/tizen/tizen/app/src/ui/face.c: In function ‘face_draw’:
+/home/runner/work/tizen/tizen/app/src/ui/face.c:230:3: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+  230 |   if (alpha < 1) gfx_opacity_push(alpha); int lv = gfx_live_shapes(1); /* (a face's sizes change as it moves: no corner pieces made for them) */
+      |   ^~
+/home/runner/work/tizen/tizen/app/src/ui/face.c:230:43: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  230 |   if (alpha < 1) gfx_opacity_push(alpha); int lv = gfx_live_shapes(1); /* (a face's sizes change as it moves: no corner pieces made for them) */
+      |                                           ^~~
+cc1: all warnings being treated as errors
+In file included from /home/runner/work/tizen/tizen/app/src/ui/objface.c:6:
+/home/runner/work/tizen/tizen/app/src/ui/facekit.h: In function ‘K’:
+/home/runner/work/tizen/tizen/app/src/ui/facekit.h:47:5: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   47 |     if (t >= 1 || ++n >= 12) break; t += k * fmaxf(r, 0.012f) / L; if (t > 1) t = 1; } }
+      |     ^~
+/home/runner/work/tizen/tizen/app/src/ui/facekit.h:47:37: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   47 |     if (t >= 1 || ++n >= 12) break; t += k * fmaxf(r, 0.012f) / L; if (t > 1) t = 1; } }
+      |                                     ^
+/home/runner/work/tizen/tizen/app/src/ui/objface.c: In function ‘object’:
+/home/runner/work/tizen/tizen/app/src/ui/objface.c:47:7: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   47 |       if (LV) shine(-0.24f, -0.42f, 0.09f, 0.045f, 0.55f); break; }
+      |       ^~
+/home/runner/work/tizen/tizen/app/src/ui/objface.c:47:60: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   47 |       if (LV) shine(-0.24f, -0.42f, 0.09f, 0.045f, 0.55f); break; }
+      |                                                            ^~~~~
+/home/runner/work/tizen/tizen/app/src/ui/objface.c:62:9: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   62 |         if (LV) F(s * 0.52f, 0.25f, 0.03f, 0.12f, -1, fade(shd(c, 0.8f), 0.45f)); shine(s * 0.5f - 0.05f, 0.1f, 0.03f, 0.05f, 0.6f); } break; }
+      |         ^~
+/home/runner/work/tizen/tizen/app/src/ui/objface.c:62:83: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   62 |         if (LV) F(s * 0.52f, 0.25f, 0.03f, 0.12f, -1, fade(shd(c, 0.8f), 0.45f)); shine(s * 0.5f - 0.05f, 0.1f, 0.03f, 0.05f, 0.6f); } break; }
+      |                                                                                   ^~~~~
+/home/runner/work/tizen/tizen/app/src/ui/objface.c:70:7: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   70 |       if (fl > 0) S(0.43f, -0.16f, 0.3f, 0.3f, 1, fade(WHITE, 0.9f * fl)); break; }
+      |       ^~
+/home/runner/work/tizen/tizen/app/src/ui/objface.c:70:76: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   70 |       if (fl > 0) S(0.43f, -0.16f, 0.3f, 0.3f, 1, fade(WHITE, 0.9f * fl)); break; }
+      |                                                                            ^~~~~
+/home/runner/work/tizen/tizen/app/src/ui/objface.c:105:7: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+  105 |       if (LV) for (int s = -1; s <= 1; s += 2) F(s * 0.44f, 0.5f, 0.022f, 0.022f, -1, fade(shd(b, 1), 0.7f)); break; }
+      |       ^~
+/home/runner/work/tizen/tizen/app/src/ui/objface.c:105:111: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  105 |       if (LV) for (int s = -1; s <= 1; s += 2) F(s * 0.44f, 0.5f, 0.022f, 0.022f, -1, fade(shd(b, 1), 0.7f)); break; }
+      |                                                                                                               ^~~~~
+cc1: all warnings being treated as errors
