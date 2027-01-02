@@ -1,3 +1,1 @@
-pr/longer-names
-pr/object-faces
-pr/tmdb-by-profile
+pr/profiles-on-every-device
