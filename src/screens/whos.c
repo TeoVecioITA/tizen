@@ -552,7 +552,9 @@ static void strip_draw_(void) {
     gfx_opacity_push(clampf(e, 0, 1) * a);
     if (k > 0.01f) gfx_ring_out(cx - d / 2 - 1, cy - d / 2 - 1, d + 2, d + 2, d / 2 + 1, 3, col_alpha(0xffffffffu, 0.9f * k)); /* (on the circle itself) */
     if (i < S.n) { const Profile *p = profiles_at(S.idx[i]); gfx_shadow(cx - d / 2, cy - d / 2 + 8, d, d, d / 2, 22, BLACK_A(90)); facepic_of(p, cx, cy, d, NULL, 1);
-      { const char *nm = name_of(p); text_draw(nm, cx, cy0 + c / 2 + 12, text_fit_px(nm, 22, 16, 700, 0, c + g - 6), k > 0.5f ? 700 : 500, col_mix(WHITE_A(170), WHITE_A(255), k), 0, c + g - 6, ALIGN_CENTER); }
+      { const char *nm = name_of(p); char a[64], b[64]; float mw = c + g - 6, ny = cy0 + c / 2 + 12; uint32_t nc = col_mix(WHITE_A(170), WHITE_A(255), k); int w = k > 0.5f ? 700 : 500;
+        if (text_width(nm, 20, 700, 0) > mw && text_two_lines(nm, a, b)) { int px = text_fit_px(b, text_fit_px(a, 20, 16, 700, 0, mw), 16, 700, 0, mw); text_draw(a, cx, ny, px, w, nc, 0, mw, ALIGN_CENTER); text_draw(b, cx, ny + px * 1.1f, px, w, nc, 0, mw, ALIGN_CENTER); }
+        else text_draw(nm, cx, ny, text_fit_px(nm, 22, 16, 700, 0, mw), w, nc, 0, mw, ALIGN_CENTER); }
       if (profiles_locked(p->id)) icon_draw("pf_lock", cx + d / 2 - 22, cy + d / 2 - 22, 22, WHITE_A(220)); }
     else { gfx_circle(cx, cy, d / 2, col_mix(WHITE_A(22), WHITE_A(48), k)); icon_draw("pf_edit", cx - 20, cy - 20, 40, col_mix(WHITE_A(180), WHITE_A(255), k)); } /* (the pencil: Who's watching, to change who and how) */
     hit_add(cx - c / 2, cy - c / 2, c, c + 40, hit_strip, NULL, i, 0); gfx_opacity_pop(); } }
