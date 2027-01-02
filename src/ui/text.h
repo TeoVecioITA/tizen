@@ -66,4 +66,6 @@ int text_wrapped_ready(const char *utf8, float maxW, int maxLines, int px, int w
 int text_wrap_count(const char *utf8, float maxW, int maxLines, int px, int weight, float tracking);
 
 void text_stats(double *lineMs, double *widthMs, int *raster, int *shape, int *lookups); /* since the last call */
+/* the size a line of its own takes to fit in w: px, or smaller, down to least (then text_draw cuts it) */
+static inline int text_fit_px(const char *s, int px, int least, int weight, float tracking, float w) { while (px > least && text_width(s, px, weight, tracking) > w) px--; return px; }
 #endif
